@@ -47,6 +47,7 @@ import {
   completeIncomingTransfer,
   completeIncomingLoan,
   completeContractRenewal,
+  evaluateOutgoingCounter,
   respondIncomingOffer
 } from '../engine/transfers.js';
 import { listSaves, saveWorld, loadWorld, deleteSave } from '../engine/storage.js';
@@ -920,10 +921,14 @@ function renderOffersPanel() {
                     <div class="text-xs muted">Zájemce: ${escapeHtml(buyer.name)}</div>
                   </div>
                 </div>
-                <div class="fw-bold" style="color:var(--gold);">${formatMoney(o.amount)}</div>
+                <div style="text-align:right;">
+                  <div class="fw-bold" style="color:var(--gold);">${formatMoney(o.amount)}</div>
+                  <div class="text-xs muted">Hodnota: ${formatMoney(p.value)}</div>
+                </div>
               </div>
-              <div class="grid-2 mt-8">
+              <div class="grid-3 mt-8">
                 <button class="btn btn-primary btn-sm" data-offer-accept="${o.id}">✅ Přijmout</button>
+                <button class="btn btn-gold btn-sm" data-offer-negotiate="${o.id}">💬 Vyjednávat</button>
                 <button class="btn btn-danger btn-sm" data-offer-reject="${o.id}">❌ Odmítnout</button>
               </div>
             </div>
@@ -1710,6 +1715,105 @@ function openNegotiationModal(playerId) {
       });
     });
   };
+  renderModal();
+}
+
+function openOutgoingNegotiationModal(offerId) {
+  const w = state.world;
+  const offer = w.incomingOffers.find(o => o.id === offerId);
+  if (!offer) return;
+  const player = w.players.find(p => p.id === offer.playerId);
+  const buyer = getClub(offer.buyerClubId);
+  if (!player || !buyer) return;
+
+  const stepVal = player.value >= 1_000_000 ? 100_000 : 25_000;
+  let demandFee = Math.round((offer.amount * 1.15) / stepVal) * stepVal;
+  let feedback = `${buyer.name} nabízí ${formatMoney(offer.amount)} za ${player.name} (tržní hodnota ${formatMoney(player.value)}). Můžeš poslat protinabídku nebo nabídku rovnou přijmout.`;
+
+  const renderModal = () => {
+    const sliderMin = offer.amount;
+    const sliderMax = Math.max(
+      Math.round((offer.amount * 1.8) / stepVal) * stepVal,
+      Math.round((player.value * 2.0) / stepVal) * stepVal,
+      demandFee
+    );
+    if (demandFee < sliderMin) demandFee = sliderMin;
+
+    openModal(`
+      <div class="row-between">
+        <div class="row">
+          ${renderOvrBadge(player.ovr)}
+          ${renderPosTag(player.pos)}
+          <div>
+            <div class="fw-bold" style="font-size:15px;">${player.flag} ${escapeHtml(player.name)}</div>
+            <div class="text-xs muted">Prodej do: ${escapeHtml(buyer.name)} · ${player.age} let</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="outneg-close">✕</button>
+      </div>
+
+      <div class="card mt-12" style="background:var(--bg-elev);font-size:12px;">
+        <div class="row-between"><span>Aktuální nabídka (${escapeHtml(buyer.short)}):</span><strong style="color:var(--gold);">${formatMoney(offer.amount)}</strong></div>
+        <div class="row-between mt-8" style="margin-top:4px;"><span>Tržní hodnota hráče:</span><strong style="color:var(--accent-bright);">${formatMoney(player.value)}</strong></div>
+        <div class="mt-8" style="color:var(--blue);">${escapeHtml(feedback)}</div>
+      </div>
+
+      <div class="col mt-12">
+        <div class="row-between">
+          <label class="text-xs muted fw-bold">TVŮJ POŽADAVEK (PROTINABÍDKA)</label>
+          <strong style="color:var(--gold);">${formatMoney(demandFee)}</strong>
+        </div>
+        <input type="range" id="outneg-range" min="${sliderMin}" max="${sliderMax}" step="${stepVal}" value="${demandFee}" />
+
+        <div class="grid-2 mt-8">
+          <button class="btn btn-primary btn-sm" id="outneg-accept">✅ Přijmout ${formatMoney(offer.amount)}</button>
+          <button class="btn btn-gold btn-sm" id="outneg-counter">💬 Požadovat ${formatMoney(demandFee)}</button>
+        </div>
+        <button class="btn btn-danger btn-sm btn-block mt-8" id="outneg-reject">❌ Odmítnout a ukončit jednání</button>
+      </div>
+    `, (root) => {
+      root.querySelector('#outneg-close')?.addEventListener('click', closeModal);
+      root.querySelector('#outneg-range')?.addEventListener('input', (e) => {
+        demandFee = Number(e.target.value);
+        renderModal();
+      });
+      root.querySelector('#outneg-accept')?.addEventListener('click', () => {
+        const ok = respondIncomingOffer(w, offer.id, true);
+        persist();
+        closeModal();
+        showToast(ok ? `💸 Prodáno! ${player.name} přestoupil do ${buyer.name} za ${formatMoney(offer.amount)}.` : '⚠️ Nelze prodat (minimálně 13 hráčů v kádru).');
+        render();
+      });
+      root.querySelector('#outneg-counter')?.addEventListener('click', () => {
+        const res = evaluateOutgoingCounter(w, offer.id, demandFee);
+        if (res.status === 'accepted') {
+          const ok = respondIncomingOffer(w, offer.id, true);
+          persist();
+          closeModal();
+          showToast(ok ? `💸 Dohodnuto! ${buyer.name} přijal ${formatMoney(res.finalFee)}!` : '⚠️ Nelze prodat (minimálně 13 hráčů v kádru).');
+          render();
+        } else if (res.status === 'counter') {
+          feedback = res.message;
+          demandFee = Math.max(res.newOffer, Math.round((res.newOffer * 1.08) / stepVal) * stepVal);
+          persist();
+          renderModal();
+        } else {
+          persist();
+          closeModal();
+          showToast(`🚫 ${res.message}`);
+          render();
+        }
+      });
+      root.querySelector('#outneg-reject')?.addEventListener('click', () => {
+        respondIncomingOffer(w, offer.id, false);
+        persist();
+        closeModal();
+        showToast('Nabídka odmítnuta.');
+        render();
+      });
+    });
+  };
+
   renderModal();
 }
 
@@ -2855,6 +2959,9 @@ function bindAppEvents() {
       showToast(ok ? '💸 Přestup schválen, peníze připsány!' : '⚠️ Nelze prodat (minimálně 13 hráčů v kádru).');
       render();
     });
+  });
+  document.querySelectorAll('[data-offer-negotiate]').forEach(el => {
+    el.addEventListener('click', () => openOutgoingNegotiationModal(el.dataset.offerNegotiate));
   });
   document.querySelectorAll('[data-offer-reject]').forEach(el => {
     el.addEventListener('click', () => {

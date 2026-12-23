@@ -525,6 +525,75 @@ export function completeContractRenewal(world, player, newWage, newYears, newRol
   return true;
 }
 
+export function evaluateOutgoingCounter(world, offerId, demandedFee) {
+  const offer = world.incomingOffers.find(o => o.id === offerId);
+  if (!offer) return { status: 'collapsed', message: 'Nabídka už není aktivní.' };
+
+  const player = world.players.find(p => p.id === offer.playerId);
+  const buyer = world.clubs.find(c => c.id === offer.buyerClubId);
+  if (!player || !buyer) return { status: 'collapsed', message: 'Klub nebo hráč nebyl nalezen.' };
+
+  // Compute realistic hidden max willingness-to-pay once per offer
+  if (!offer.maxPrice) {
+    const mult = 1.18 + Math.random() * 0.24; // 118% - 142% of player value
+    const rawMax = Math.max(offer.amount * 1.15, player.value * mult);
+    const budgetCap = Math.max(offer.amount, buyer.budget * 1.1);
+    offer.maxPrice = Math.round(Math.min(rawMax, budgetCap) / 50_000) * 50_000;
+  }
+  if (offer.patience == null) offer.patience = 3;
+
+  const roundFee = (v) => Math.max(50_000, Math.round(v / 50_000) * 50_000);
+
+  // If user asks <= current offer, buyer immediately accepts!
+  if (demandedFee <= offer.amount) {
+    offer.amount = demandedFee;
+    return {
+      status: 'accepted',
+      finalFee: demandedFee,
+      message: `${buyer.name} okamžitě souhlasí s částkou ${formatMoney(demandedFee)}!`
+    };
+  }
+
+  // Within buyer's budget ceiling
+  if (demandedFee <= offer.maxPrice) {
+    if (demandedFee <= offer.amount * 1.12 || demandedFee <= offer.maxPrice * 0.93) {
+      offer.amount = demandedFee;
+      return {
+        status: 'accepted',
+        finalFee: demandedFee,
+        message: `${buyer.name} přijímá tvůj požadavek ${formatMoney(demandedFee)}!`
+      };
+    }
+    const raised = roundFee((offer.amount + demandedFee) / 2);
+    offer.amount = Math.max(offer.amount, raised);
+    offer.patience--;
+    return {
+      status: 'counter',
+      newOffer: offer.amount,
+      message: `${buyer.name} navyšuje nabídku na ${formatMoney(offer.amount)}. Přijmeš, nebo zkusíš ještě vyjednávat?`
+    };
+  }
+
+  // Above buyer's ceiling
+  offer.patience--;
+  if (demandedFee > offer.maxPrice * 1.38 || offer.patience <= 0) {
+    const idx = world.incomingOffers.findIndex(o => o.id === offerId);
+    if (idx !== -1) world.incomingOffers.splice(idx, 1);
+    return {
+      status: 'collapsed',
+      message: `${buyer.name} považuje požadavek ${formatMoney(demandedFee)} za přemrštěný a odstupuje od jednání!`
+    };
+  }
+
+  const finalPush = roundFee(Math.min(offer.maxPrice, (offer.amount + offer.maxPrice) / 2 + 50_000));
+  offer.amount = Math.max(offer.amount, finalPush);
+  return {
+    status: 'counter',
+    newOffer: offer.amount,
+    message: `${buyer.name} tolik nezaplatí, ale navyšuje nabídku na ${formatMoney(offer.amount)} (blíží se jejich stropu).`
+  };
+}
+
 export function respondIncomingOffer(world, offerId, accept) {
   const idx = world.incomingOffers.findIndex(o => o.id === offerId);
   if (idx === -1) return false;
