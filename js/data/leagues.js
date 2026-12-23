@@ -195,28 +195,28 @@ export const CLUB_TEMPLATES = {
     ['cz_jab', 'FK Jablonec', 'JAB', '#16a34a', '#ffffff', 69, 5],
     ['cz_slo', '1. FC Slovácko', 'SLO', '#1e3a8a', '#ffffff', 68, 4.5],
     ['cz_tep', 'FK Teplice', 'TEP', '#facc15', '#1d4ed8', 68, 4],
-    ['cz_kar', 'MFK Karviná', 'KAR', '#16a34a', '#ffffff', 67, 3.8],
     ['cz_par', 'FK Pardubice', 'PAR', '#dc2626', '#ffffff', 67, 3.5],
-    ['cz_duk', 'FK Dukla Praha', 'DUK', '#7f1d1d', '#facc15', 66, 3.2],
-    ['cz_cbe', 'SK Dynamo Č. Budějovice', 'CBE', '#111827', '#ffffff', 65, 3]
+    ['cz_zli', 'FC Zlín', 'ZLI', '#facc15', '#1d4ed8', 67, 3.5],
+    ['cz_zbr', 'FC Zbrojovka Brno', 'ZBR', '#dc2626', '#ffffff', 67, 4],
+    ['cz_lis', 'SK Artis Brno', 'ART', '#dc2626', '#ffffff', 66, 3.2]
   ],
   CZ_2: [
-    ['cz_zli', 'FC Zlín', 'ZLI', '#facc15', '#1d4ed8', 65, 2.5],
-    ['cz_zbr', 'FC Zbrojovka Brno', 'ZBR', '#dc2626', '#ffffff', 65, 3],
-    ['cz_vys', 'MFK Vyškov', 'VYS', '#2563eb', '#ffffff', 64, 2.2],
+    ['cz_duk', 'FK Dukla Praha', 'DUK', '#7f1d1d', '#facc15', 65, 2.8],
+    ['cz_kar', 'MFK Karviná', 'KAR', '#16a34a', '#ffffff', 65, 2.8],
     ['cz_opa', 'Slezský FC Opava', 'OPA', '#facc15', '#1d4ed8', 63, 1.8],
     ['cz_tab', 'FC Silon Táborsko', 'TAB', '#1d4ed8', '#ffffff', 63, 1.8],
-    ['cz_lis', 'SK Líšeň', 'LIS', '#dc2626', '#ffffff', 62, 1.5],
     ['cz_vla', 'FC Sellier & Bellot Vlašim', 'VLA', '#0284c7', '#ffffff', 62, 1.5],
-    ['cz_chr', 'MFK Chrudim', 'CHR', '#dc2626', '#ffffff', 62, 1.4],
     ['cz_ziz', 'FK Viktoria Žižkov', 'ZIZ', '#dc2626', '#ffffff', 62, 1.6],
     ['cz_jih', 'FC Vysočina Jihlava', 'JIH', '#facc15', '#1e3a8a', 61, 1.4],
     ['cz_pro', '1. SK Prostějov', 'PRO', '#2563eb', '#ffffff', 61, 1.2],
-    ['cz_pri', 'FK Příbram', 'PRI', '#16a34a', '#111827', 61, 1.3],
-    ['cz_f1', 'FK Kladno United', 'KLA', '#0f766e', '#ffffff', 60, 1.2, true],
-    ['cz_f2', 'TJ Sokol Krkonoše', 'KRK', '#047857', '#fef08a', 59, 1.0, true],
-    ['cz_f3', 'FC Morava Hodonín', 'MOR', '#7c2d12', '#ffffff', 59, 1.1, true],
-    ['cz_f4', 'SK Vltava Praha', 'VLT', '#4338ca', '#e0e7ff', 60, 1.3, true]
+    ['cz_pri', '1. FK Příbram', 'PRI', '#16a34a', '#111827', 62, 1.5],
+    ['cz_kla', 'SK Kladno', 'KLA', '#0284c7', '#ffffff', 61, 1.3],
+    ['cz_ust', 'FK Ústí nad Labem', 'UST', '#2563eb', '#facc15', 61, 1.3],
+    ['cz_kro', 'SK Hanácká Slavia Kroměříž', 'KRO', '#dc2626', '#ffffff', 60, 1.1],
+    ['cz_cli', 'FK Arsenal Česká Lípa', 'CLI', '#1d4ed8', '#ffffff', 60, 1.1],
+    ['cz_tri', 'FK Třinec', 'TRI', '#dc2626', '#ffffff', 60, 1.2],
+    ['cz_slb', 'SK Slavia Praha B', 'SLB', '#dc2626', '#ffffff', 62, 1.5],
+    ['cz_bab', 'FC Baník Ostrava B', 'BAB', '#2563eb', '#ffffff', 61, 1.3]
   ],
   ENG_1: [
     ['en_mci', 'Manchester City', 'MCI', '#38bdf8', '#ffffff', 86, 150],
@@ -228,25 +228,25 @@ export const CLUB_TEMPLATES = {
     ['en_new', 'Newcastle United', 'NEW', '#111827', '#ffffff', 81, 110],
     ['en_avl', 'Aston Villa', 'AVL', '#7f1d1d', '#38bdf8', 81, 90],
     ['en_bha', 'Brighton & Hove Albion', 'BHA', '#0284c7', '#ffffff', 79, 75],
-    ['en_whu', 'West Ham United', 'WHU', '#881337', '#38bdf8', 79, 75],
     ['en_cry', 'Crystal Palace', 'CRY', '#1d4ed8', '#dc2626', 78, 60],
     ['en_ful', 'Fulham FC', 'FUL', '#f8fafc', '#111827', 78, 58],
     ['en_bre', 'Brentford FC', 'BRE', '#dc2626', '#ffffff', 77, 55],
     ['en_nfo', 'Nottingham Forest', 'NFO', '#dc2626', '#ffffff', 77, 55],
     ['en_eve', 'Everton FC', 'EVE', '#1d4ed8', '#ffffff', 76, 50],
-    ['en_bou', 'AFC Bournemouth', 'BOU', '#b91c1c', '#111827', 76, 50]
+    ['en_bou', 'AFC Bournemouth', 'BOU', '#b91c1c', '#111827', 76, 50],
+    ['en_lee', 'Leeds United', 'LEE', '#f8fafc', '#facc15', 76, 48]
   ],
   ENG_2: [
-    ['en_lee', 'Leeds United', 'LEE', '#f8fafc', '#facc15', 74, 30],
-    ['en_lei', 'Leicester City', 'LEI', '#1d4ed8', '#facc15', 74, 28],
+    ['en_whu', 'West Ham United', 'WHU', '#881337', '#38bdf8', 75, 38],
+    ['en_wol', 'Wolverhampton Wanderers', 'WOL', '#f59e0b', '#111827', 74, 32],
     ['en_bur', 'Burnley FC', 'BUR', '#7f1d1d', '#38bdf8', 73, 25],
     ['en_shu', 'Sheffield United', 'SHU', '#dc2626', '#ffffff', 73, 24],
-    ['en_sun', 'Sunderland AFC', 'SUN', '#dc2626', '#ffffff', 72, 20],
+    ['en_sun', 'Sunderland AFC', 'SUN', '#dc2626', '#ffffff', 74, 28],
     ['en_mid', 'Middlesbrough FC', 'MID', '#dc2626', '#ffffff', 71, 18],
     ['en_nor', 'Norwich City', 'NOR', '#facc15', '#16a34a', 71, 18],
     ['en_wba', 'West Bromwich Albion', 'WBA', '#1e3a8a', '#ffffff', 71, 17],
     ['en_wat', 'Watford FC', 'WAT', '#facc15', '#111827', 70, 16],
-    ['en_cov', 'Coventry City', 'COV', '#38bdf8', '#ffffff', 70, 15],
+    ['en_cov', 'Coventry City', 'COV', '#38bdf8', '#ffffff', 73, 22],
     ['en_bla', 'Blackburn Rovers', 'BLA', '#2563eb', '#ffffff', 69, 13],
     ['en_sto', 'Stoke City', 'STO', '#dc2626', '#ffffff', 69, 13],
     ['en_swa', 'Swansea City', 'SWA', '#f8fafc', '#111827', 69, 12],
@@ -264,27 +264,27 @@ export const CLUB_TEMPLATES = {
     ['es_bet', 'Real Betis', 'BET', '#16a34a', '#ffffff', 79, 55],
     ['es_sev', 'Sevilla FC', 'SEV', '#f8fafc', '#dc2626', 78, 50],
     ['es_val', 'Valencia CF', 'VAL', '#f8fafc', '#f97316', 77, 42],
-    ['es_gir', 'Girona FC', 'GIR', '#dc2626', '#ffffff', 78, 45],
     ['es_cel', 'RC Celta Vigo', 'CEL', '#38bdf8', '#ffffff', 76, 35],
     ['es_osa', 'CA Osasuna', 'OSA', '#b91c1c', '#1e3a8a', 76, 32],
-    ['es_mal', 'RCD Mallorca', 'MAL', '#dc2626', '#111827', 75, 30],
     ['es_get', 'Getafe CF', 'GET', '#1d4ed8', '#ffffff', 75, 28],
     ['es_ray', 'Rayo Vallecano', 'RAY', '#f8fafc', '#dc2626', 74, 25],
-    ['es_esp', 'RCD Espanyol', 'ESP', '#2563eb', '#ffffff', 74, 24]
+    ['es_esp', 'RCD Espanyol', 'ESP', '#2563eb', '#ffffff', 74, 24],
+    ['es_lev', 'Levante UD', 'LEV', '#1e3a8a', '#dc2626', 74, 22],
+    ['es_dep', 'Deportivo La Coruña', 'DEP', '#2563eb', '#ffffff', 74, 22]
   ],
   ESP_2: [
-    ['es_lev', 'Levante UD', 'LEV', '#1e3a8a', '#dc2626', 72, 14],
-    ['es_zar', 'Real Zaragoza', 'ZAR', '#f8fafc', '#2563eb', 71, 13],
+    ['es_gir', 'Girona FC', 'GIR', '#dc2626', '#ffffff', 74, 22],
+    ['es_mal', 'RCD Mallorca', 'MAL', '#dc2626', '#111827', 73, 18],
+    ['es_vll', 'Real Valladolid', 'VLL', '#7e22ce', '#ffffff', 71, 13],
     ['es_gij', 'Sporting Gijón', 'GIJ', '#dc2626', '#ffffff', 71, 12],
-    ['es_rac', 'Racing Santander', 'RAC', '#16a34a', '#ffffff', 71, 11],
+    ['es_rac', 'Racing Santander', 'RAC', '#16a34a', '#ffffff', 72, 13],
     ['es_ovi', 'Real Oviedo', 'OVI', '#1d4ed8', '#ffffff', 71, 11],
     ['es_gra', 'Granada CF', 'GRA', '#dc2626', '#ffffff', 71, 13],
     ['es_alm', 'UD Almería', 'ALM', '#dc2626', '#ffffff', 71, 14],
     ['es_cad', 'Cádiz CF', 'CAD', '#facc15', '#1d4ed8', 70, 12],
-    ['es_elc', 'Elche CF', 'ELC', '#f8fafc', '#16a34a', 70, 10],
+    ['es_elc', 'Elche CF', 'ELC', '#f8fafc', '#16a34a', 72, 14],
     ['es_ten', 'CD Tenerife', 'TEN', '#2563eb', '#ffffff', 69, 10],
-    ['es_dep', 'Deportivo La Coruña', 'DEP', '#2563eb', '#ffffff', 70, 11],
-    ['es_mal2', 'Málaga CF', 'MLG', '#38bdf8', '#ffffff', 69, 10],
+    ['es_mal2', 'Málaga CF', 'MLG', '#38bdf8', '#ffffff', 71, 12],
     ['es_eib', 'SD Eibar', 'EIB', '#991b1b', '#1d4ed8', 70, 10],
     ['es_hue', 'SD Huesca', 'HUE', '#1e3a8a', '#dc2626', 69, 9],
     ['es_alb', 'Albacete Balompié', 'ALB', '#f8fafc', '#111827', 68, 8],
@@ -298,33 +298,33 @@ export const CLUB_TEMPLATES = {
     ['de_stu', 'VfB Stuttgart', 'STU', '#f8fafc', '#dc2626', 80, 60],
     ['de_sge', 'Eintracht Frankfurt', 'SGE', '#111827', '#dc2626', 80, 65],
     ['de_fre', 'SC Freiburg', 'FRE', '#dc2626', '#111827', 78, 45],
-    ['de_wol', 'VfL Wolfsburg', 'WOL', '#16a34a', '#ffffff', 78, 55],
     ['de_bmg', 'Bor. Mönchengladbach', 'BMG', '#111827', '#16a34a', 77, 45],
     ['de_wer', 'SV Werder Brémy', 'WER', '#15803d', '#ffffff', 76, 35],
     ['de_hof', 'TSG Hoffenheim', 'HOF', '#1d4ed8', '#ffffff', 76, 38],
     ['de_mai', '1. FSV Mainz 05', 'MAI', '#dc2626', '#ffffff', 75, 32],
     ['de_aug', 'FC Augsburg', 'AUG', '#dc2626', '#16a34a', 75, 30],
     ['de_uni', '1. FC Union Berlín', 'UNI', '#dc2626', '#facc15', 75, 32],
-    ['de_stp', 'FC St. Pauli', 'STP', '#78350f', '#ffffff', 73, 22],
-    ['de_boc', 'VfL Bochum', 'BOC', '#1d4ed8', '#ffffff', 73, 20]
+    ['de_hsv', 'Hamburger SV', 'HSV', '#2563eb', '#ffffff', 75, 32],
+    ['de_kol', '1. FC Köln', 'KOL', '#dc2626', '#ffffff', 75, 30],
+    ['de_s04', 'FC Schalke 04', 'S04', '#1d4ed8', '#ffffff', 74, 28]
   ],
   GER_2: [
-    ['de_hsv', 'Hamburger SV', 'HSV', '#2563eb', '#ffffff', 73, 18],
-    ['de_kol', '1. FC Köln', 'KOL', '#dc2626', '#ffffff', 73, 18],
-    ['de_s04', 'FC Schalke 04', 'S04', '#1d4ed8', '#ffffff', 72, 16],
+    ['de_wol', 'VfL Wolfsburg', 'WOL', '#16a34a', '#ffffff', 75, 28],
+    ['de_stp', 'FC St. Pauli', 'STP', '#78350f', '#ffffff', 72, 16],
+    ['de_boc', 'VfL Bochum', 'BOC', '#1d4ed8', '#ffffff', 72, 16],
     ['de_her', 'Hertha BSC', 'HER', '#2563eb', '#ffffff', 72, 16],
     ['de_han', 'Hannover 96', 'HAN', '#15803d', '#111827', 71, 13],
-    ['de_for', 'Fortuna Düsseldorf', 'FOR', '#dc2626', '#ffffff', 71, 14],
+    ['de_hei', '1. FC Heidenheim', 'HDH', '#dc2626', '#1d4ed8', 72, 15],
     ['de_fck', '1. FC Kaiserslautern', 'FCK', '#b91c1c', '#ffffff', 70, 12],
     ['de_ksc', 'Karlsruher SC', 'KSC', '#1d4ed8', '#ffffff', 70, 11],
     ['de_fcn', '1. FC Norimberk', 'FCN', '#7f1d1d', '#ffffff', 69, 11],
-    ['de_pad', 'SC Paderborn 07', 'PAD', '#1d4ed8', '#111827', 70, 10],
+    ['de_pad', 'SC Paderborn 07', 'PAD', '#1d4ed8', '#111827', 71, 12],
     ['de_mag', '1. FC Magdeburg', 'MAG', '#2563eb', '#ffffff', 69, 10],
-    ['de_elv', 'SV Elversberg', 'ELV', '#f8fafc', '#111827', 69, 9],
+    ['de_elv', 'SV Elversberg', 'ELV', '#f8fafc', '#111827', 71, 11],
     ['de_gre', 'SpVgg Greuther Fürth', 'FUR', '#16a34a', '#ffffff', 69, 10],
     ['de_dar', 'SV Darmstadt 98', 'DAR', '#1d4ed8', '#ffffff', 69, 10],
     ['de_bra', 'Eintracht Braunschweig', 'EBS', '#facc15', '#1d4ed8', 68, 9],
-    ['de_mun', 'Preußen Münster', 'PRM', '#15803d', '#111827', 67, 8]
+    ['de_kie', 'Holstein Kiel', 'KIE', '#1d4ed8', '#dc2626', 70, 12]
   ],
   ITA_1: [
     ['it_int', 'Inter Milán', 'INT', '#1d4ed8', '#111827', 85, 110],
@@ -348,17 +348,17 @@ export const CLUB_TEMPLATES = {
     ['it_sas', 'US Sassuolo', 'SAS', '#16a34a', '#111827', 73, 18],
     ['it_pal', 'Palermo FC', 'PAL', '#ec4899', '#111827', 71, 15],
     ['it_sam', 'UC Sampdoria', 'SAM', '#2563eb', '#ffffff', 71, 14],
-    ['it_bar', 'SSC Bari', 'BAR', '#dc2626', '#ffffff', 70, 12],
+    ['it_ver', 'Hellas Verona', 'VER', '#facc15', '#1e3a8a', 72, 15],
     ['it_cre', 'US Cremonese', 'CRE', '#dc2626', '#94a3b8', 70, 12],
-    ['it_bre', 'Brescia Calcio', 'BRE', '#2563eb', '#ffffff', 69, 10],
+    ['it_emp', 'Empoli FC', 'EMP', '#2563eb', '#ffffff', 71, 14],
     ['it_pis', 'Pisa SC', 'PIS', '#1d4ed8', '#111827', 70, 11],
-    ['it_spe', 'Spezia Calcio', 'SPE', '#f8fafc', '#111827', 70, 11],
+    ['it_jst', 'SS Juve Stabia', 'JST', '#facc15', '#1d4ed8', 69, 10],
     ['it_mod', 'Modena FC', 'MOD', '#facc15', '#1d4ed8', 69, 10],
-    ['it_sal', 'US Salernitana', 'SAL', '#7f1d1d', '#ffffff', 69, 11],
+    ['it_pad', 'Calcio Padova', 'PAD', '#dc2626', '#ffffff', 69, 10],
     ['it_ces', 'Cesena FC', 'CES', '#f8fafc', '#111827', 69, 9],
     ['it_cat', 'US Catanzaro', 'CAT', '#facc15', '#dc2626', 69, 9],
-    ['it_fro', 'Frosinone Calcio', 'FRO', '#facc15', '#1d4ed8', 69, 10],
-    ['it_reg', 'AC Reggiana', 'REG', '#7f1d1d', '#ffffff', 68, 8],
+    ['it_fro', 'Frosinone Calcio', 'FRO', '#facc15', '#1d4ed8', 71, 12],
+    ['it_ave', 'US Avellino', 'AVE', '#16a34a', '#ffffff', 68, 9],
     ['it_man', 'Mantova 1911', 'MAN', '#dc2626', '#ffffff', 68, 8],
     ['it_sud', 'FC Südtirol', 'SUD', '#dc2626', '#ffffff', 68, 8]
   ],
@@ -374,29 +374,29 @@ export const CLUB_TEMPLATES = {
     ['fr_bre', 'Stade Brestois', 'BRE', '#dc2626', '#ffffff', 77, 35],
     ['fr_str', 'RC Strasbourg', 'STR', '#2563eb', '#ffffff', 76, 40],
     ['fr_tou', 'Toulouse FC', 'TOU', '#7e22ce', '#ffffff', 75, 30],
-    ['fr_rei', 'Stade de Reims', 'REI', '#dc2626', '#ffffff', 75, 28],
-    ['fr_nan', 'FC Nantes', 'NAN', '#facc15', '#16a34a', 74, 26],
-    ['fr_aux', 'AJ Auxerre', 'AUX', '#f8fafc', '#2563eb', 73, 22],
-    ['fr_mtp', 'Montpellier HSC', 'MTP', '#1e3a8a', '#f97316', 73, 22],
-    ['fr_ste', 'AS Saint-Étienne', 'STE', '#16a34a', '#ffffff', 73, 24]
+    ['fr_aux', 'AJ Auxerre', 'AUX', '#f8fafc', '#2563eb', 74, 24],
+    ['fr_pfc', 'Paris FC', 'PFC', '#1e3a8a', '#38bdf8', 75, 34],
+    ['fr_lor', 'FC Lorient', 'LOR', '#f97316', '#111827', 74, 24],
+    ['fr_tro', 'ESTAC Troyes', 'TRO', '#2563eb', '#ffffff', 73, 20],
+    ['fr_ang', 'Angers SCO', 'ANG', '#111827', '#ffffff', 73, 20]
   ],
   FRA_2: [
-    ['fr_pfc', 'Paris FC', 'PFC', '#1e3a8a', '#38bdf8', 72, 22],
-    ['fr_lor', 'FC Lorient', 'LOR', '#f97316', '#111827', 71, 14],
+    ['fr_rei', 'Stade de Reims', 'REI', '#dc2626', '#ffffff', 73, 18],
+    ['fr_nan', 'FC Nantes', 'NAN', '#facc15', '#16a34a', 73, 18],
+    ['fr_mtp', 'Montpellier HSC', 'MTP', '#1e3a8a', '#f97316', 72, 16],
+    ['fr_ste', 'AS Saint-Étienne', 'STE', '#16a34a', '#ffffff', 72, 18],
     ['fr_met', 'FC Metz', 'MET', '#7f1d1d', '#ffffff', 71, 13],
-    ['fr_cae', 'SM Caen', 'CAE', '#1d4ed8', '#dc2626', 69, 10],
     ['fr_gui', 'EA Guingamp', 'GUI', '#dc2626', '#111827', 69, 10],
     ['fr_bas', 'SC Bastia', 'BAS', '#2563eb', '#ffffff', 68, 9],
     ['fr_gre', 'Grenoble Foot 38', 'GRE', '#2563eb', '#ffffff', 68, 9],
     ['fr_ami', 'Amiens SC', 'AMI', '#f8fafc', '#111827', 68, 9],
-    ['fr_tro', 'ESTAC Troyes', 'TRO', '#2563eb', '#ffffff', 68, 10],
-    ['fr_bor', 'Girondins Bordeaux', 'BOR', '#1e3a8a', '#ffffff', 69, 11],
-    ['fr_f1', 'Olympique Sud', 'OSU', '#0284c7', '#ffffff', 66, 8, true],
-    ['fr_f2', 'FC Riviera', 'RIV', '#0f766e', '#facc15', 66, 8, true],
-    ['fr_f3', 'Racing Bretagne', 'RBR', '#111827', '#ffffff', 65, 7, true],
-    ['fr_f4', 'Étoile Paris', 'ETO', '#4f46e5', '#facc15', 66, 9, true],
-    ['fr_f5', 'Union Loire', 'ULO', '#15803d', '#ffffff', 65, 7, true],
-    ['fr_f6', 'Sporting Alpes', 'ALP', '#0369a1', '#e0f2fe', 65, 7, true]
+    ['fr_cle', 'Clermont Foot', 'CLE', '#b91c1c', '#1e3a8a', 69, 10],
+    ['fr_dun', 'USL Dunkerque', 'DUN', '#38bdf8', '#ffffff', 68, 9],
+    ['fr_nan2', 'AS Nancy', 'ASNL', '#dc2626', '#ffffff', 68, 9],
+    ['fr_red', 'Red Star FC', 'RED', '#16a34a', '#ffffff', 68, 9],
+    ['fr_ann', 'FC Annecy', 'ANN', '#dc2626', '#ffffff', 67, 8],
+    ['fr_pau', 'Pau FC', 'PAU', '#facc15', '#1e3a8a', 67, 8],
+    ['fr_rod', 'Rodez AF', 'ROD', '#dc2626', '#facc15', 67, 8]
   ],
   // === 9 DALŠÍCH EVROPSKÝCH LIG (12 týmů každá pro svižnou simulaci) ===
   NED_1: [
@@ -653,76 +653,65 @@ export const CLUB_TEMPLATES = {
   ]
 };
 
-// Curated marquee players for realism & fun transfer hunting
+// Curated marquee players for realism & fun transfer hunting (2026/27 verified)
 export const STAR_PLAYERS = {
   cz_sla: [
-    { name: 'Tomáš Chorý', pos: 'ST', age: 29, ovr: 78, pot: 78, nat: 'CZ', flag: '🇨🇿' },
-    { name: 'Lukáš Provod', pos: 'CAM', age: 27, ovr: 79, pot: 80, nat: 'CZ', flag: '🇨🇿' },
-    { name: 'El Hadji Malick Diouf', pos: 'LB', age: 20, ovr: 77, pot: 85, nat: 'INT', flag: '🌍' },
-    { name: 'Oscar Dorley', pos: 'CDM', age: 26, ovr: 78, pot: 80, nat: 'INT', flag: '🌍' }
+    { name: 'Tomáš Chorý', pos: 'ST', age: 31, ovr: 79, pot: 79, nat: 'CZ', flag: '🇨🇿' },
+    { name: 'Lukáš Provod', pos: 'CAM', age: 29, ovr: 80, pot: 80, nat: 'CZ', flag: '🇨🇿' }
   ],
   cz_spa: [
-    { name: 'Veljko Birmančević', pos: 'LW', age: 26, ovr: 79, pot: 81, nat: 'INT', flag: '🌍' },
-    { name: 'Lukáš Haraslín', pos: 'RW', age: 28, ovr: 79, pot: 80, nat: 'INT', flag: '🌍' },
-    { name: 'Martin Vitík', pos: 'CB', age: 21, ovr: 77, pot: 85, nat: 'CZ', flag: '🇨🇿' },
-    { name: 'Peter Vindahl', pos: 'GK', age: 26, ovr: 77, pot: 80, nat: 'INT', flag: '🌍' }
+    { name: 'Jonatan Braut Brunes', pos: 'ST', age: 25, ovr: 78, pot: 84, nat: 'INT', flag: '🇳🇴' },
+    { name: 'Matěj Ryneš', pos: 'LB', age: 25, ovr: 76, pot: 82, nat: 'CZ', flag: '🇨🇿' }
   ],
   cz_plz: [
-    { name: 'Pavel Šulc', pos: 'CAM', age: 24, ovr: 78, pot: 84, nat: 'CZ', flag: '🇨🇿' },
-    { name: 'Rafiu Durosinmi', pos: 'ST', age: 22, ovr: 75, pot: 83, nat: 'INT', flag: '🌍' },
-    { name: 'Lukáš Červ', pos: 'CM', age: 23, ovr: 75, pot: 81, nat: 'CZ', flag: '🇨🇿' }
-  ],
-  cz_ban: [
-    { name: 'Ewerton', pos: 'LW', age: 27, ovr: 76, pot: 77, nat: 'INT', flag: '🌍' },
-    { name: 'Matěj Šín', pos: 'CAM', age: 20, ovr: 72, pot: 83, nat: 'CZ', flag: '🇨🇿' }
+    { name: 'Lukáš Červ', pos: 'CM', age: 25, ovr: 77, pot: 82, nat: 'CZ', flag: '🇨🇿' },
+    { name: 'Sampson Dweh', pos: 'CB', age: 25, ovr: 77, pot: 83, nat: 'INT', flag: '🇱🇷' }
   ],
   en_mci: [
-    { name: 'Erling Haaland', pos: 'ST', age: 24, ovr: 91, pot: 94, nat: 'INT', flag: '🌍' },
-    { name: 'Rodri', pos: 'CDM', age: 28, ovr: 91, pot: 91, nat: 'ESP', flag: '🇪🇸' },
-    { name: 'Phil Foden', pos: 'CAM', age: 24, ovr: 88, pot: 91, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' }
+    { name: 'Erling Haaland', pos: 'ST', age: 26, ovr: 92, pot: 95, nat: 'INT', flag: '🇳🇴' },
+    { name: 'Phil Foden', pos: 'CAM', age: 26, ovr: 88, pot: 92, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' }
   ],
   en_ars: [
-    { name: 'Bukayo Saka', pos: 'RW', age: 23, ovr: 88, pot: 92, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
-    { name: 'Martin Ødegaard', pos: 'CAM', age: 26, ovr: 89, pot: 90, nat: 'INT', flag: '🌍' },
-    { name: 'William Saliba', pos: 'CB', age: 23, ovr: 88, pot: 92, nat: 'FRA', flag: '🇫🇷' }
+    { name: 'Bukayo Saka', pos: 'RW', age: 25, ovr: 88, pot: 92, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+    { name: 'Martin Ødegaard', pos: 'CAM', age: 28, ovr: 89, pot: 91, nat: 'INT', flag: '🇳🇴' },
+    { name: 'William Saliba', pos: 'CB', age: 25, ovr: 88, pot: 92, nat: 'FRA', flag: '🇫🇷' }
   ],
   en_liv: [
-    { name: 'Mohamed Salah', pos: 'RW', age: 32, ovr: 89, pot: 89, nat: 'INT', flag: '🌍' },
-    { name: 'Virgil van Dijk', pos: 'CB', age: 33, ovr: 89, pot: 89, nat: 'INT', flag: '🌍' },
-    { name: 'Alexis Mac Allister', pos: 'CM', age: 26, ovr: 86, pot: 88, nat: 'INT', flag: '🌍' }
+    { name: 'Florian Wirtz', pos: 'CAM', age: 23, ovr: 90, pot: 95, nat: 'GER', flag: '🇩🇪' },
+    { name: 'Alexander Isak', pos: 'ST', age: 27, ovr: 87, pot: 91, nat: 'INT', flag: '🇸🇪' },
+    { name: 'Virgil van Dijk', pos: 'CB', age: 35, ovr: 89, pot: 89, nat: 'INT', flag: '🇳🇱' }
   ],
   en_che: [
-    { name: 'Cole Palmer', pos: 'CAM', age: 22, ovr: 87, pot: 92, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
-    { name: 'Moisés Caicedo', pos: 'CDM', age: 23, ovr: 84, pot: 89, nat: 'INT', flag: '🌍' }
+    { name: 'Cole Palmer', pos: 'CAM', age: 24, ovr: 88, pot: 93, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+    { name: 'Moisés Caicedo', pos: 'CDM', age: 25, ovr: 85, pot: 90, nat: 'INT', flag: '🇪🇨' }
   ],
   es_rma: [
-    { name: 'Kylian Mbappé', pos: 'ST', age: 26, ovr: 91, pot: 94, nat: 'FRA', flag: '🇫🇷' },
-    { name: 'Vinícius Júnior', pos: 'LW', age: 24, ovr: 90, pot: 93, nat: 'INT', flag: '🌍' },
-    { name: 'Jude Bellingham', pos: 'CAM', age: 21, ovr: 90, pot: 94, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' }
+    { name: 'Kylian Mbappé', pos: 'ST', age: 28, ovr: 92, pot: 94, nat: 'FRA', flag: '🇫🇷' },
+    { name: 'Vinícius Júnior', pos: 'LW', age: 26, ovr: 91, pot: 94, nat: 'INT', flag: '🇧🇷' },
+    { name: 'Jude Bellingham', pos: 'CAM', age: 23, ovr: 90, pot: 95, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' }
   ],
   es_bar: [
-    { name: 'Lamine Yamal', pos: 'RW', age: 17, ovr: 85, pot: 95, nat: 'ESP', flag: '🇪🇸' },
-    { name: 'Pedri', pos: 'CM', age: 22, ovr: 87, pot: 92, nat: 'ESP', flag: '🇪🇸' },
-    { name: 'Robert Lewandowski', pos: 'ST', age: 36, ovr: 88, pot: 88, nat: 'INT', flag: '🌍' }
+    { name: 'Lamine Yamal', pos: 'RW', age: 19, ovr: 90, pot: 97, nat: 'ESP', flag: '🇪🇸' },
+    { name: 'Pedri', pos: 'CM', age: 24, ovr: 88, pot: 93, nat: 'ESP', flag: '🇪🇸' },
+    { name: 'Rodri', pos: 'CDM', age: 30, ovr: 91, pot: 91, nat: 'ESP', flag: '🇪🇸' }
   ],
   de_bay: [
-    { name: 'Harry Kane', pos: 'ST', age: 31, ovr: 90, pot: 90, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
-    { name: 'Jamal Musiala', pos: 'CAM', age: 21, ovr: 88, pot: 94, nat: 'GER', flag: '🇩🇪' },
-    { name: 'Joshua Kimmich', pos: 'CDM', age: 29, ovr: 87, pot: 87, nat: 'GER', flag: '🇩🇪' }
+    { name: 'Harry Kane', pos: 'ST', age: 33, ovr: 91, pot: 91, nat: 'ENG', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+    { name: 'Jamal Musiala', pos: 'CAM', age: 23, ovr: 89, pot: 95, nat: 'GER', flag: '🇩🇪' },
+    { name: 'Joshua Kimmich', pos: 'CDM', age: 31, ovr: 88, pot: 88, nat: 'GER', flag: '🇩🇪' }
   ],
   de_lev: [
-    { name: 'Florian Wirtz', pos: 'CAM', age: 21, ovr: 89, pot: 94, nat: 'GER', flag: '🇩🇪' },
-    { name: 'Patrik Schick', pos: 'ST', age: 28, ovr: 82, pot: 82, nat: 'CZ', flag: '🇨🇿' },
-    { name: 'Matěj Kovář', pos: 'GK', age: 24, ovr: 78, pot: 84, nat: 'CZ', flag: '🇨🇿' }
+    { name: 'Patrik Schick', pos: 'ST', age: 30, ovr: 83, pot: 83, nat: 'CZ', flag: '🇨🇿' },
+    { name: 'Edmond Tapsoba', pos: 'CB', age: 27, ovr: 84, pot: 87, nat: 'INT', flag: '🇧🇫' }
   ],
   it_int: [
-    { name: 'Lautaro Martínez', pos: 'ST', age: 27, ovr: 89, pot: 90, nat: 'INT', flag: '🌍' },
-    { name: 'Nicolò Barella', pos: 'CM', age: 27, ovr: 87, pot: 88, nat: 'ITA', flag: '🇮🇹' }
+    { name: 'Lautaro Martínez', pos: 'ST', age: 29, ovr: 89, pot: 90, nat: 'INT', flag: '🇦🇷' },
+    { name: 'Nicolò Barella', pos: 'CM', age: 29, ovr: 88, pot: 89, nat: 'ITA', flag: '🇮🇹' }
   ],
   fr_psg: [
-    { name: 'Ousmane Dembélé', pos: 'RW', age: 27, ovr: 87, pot: 88, nat: 'FRA', flag: '🇫🇷' },
-    { name: 'Vitinha', pos: 'CM', age: 24, ovr: 86, pot: 90, nat: 'INT', flag: '🌍' },
-    { name: 'Warren Zaïre-Emery', pos: 'CM', age: 18, ovr: 81, pot: 91, nat: 'FRA', flag: '🇫🇷' }
+    { name: 'Ousmane Dembélé', pos: 'RW', age: 29, ovr: 88, pot: 88, nat: 'FRA', flag: '🇫🇷' },
+    { name: 'Vitinha', pos: 'CM', age: 26, ovr: 87, pot: 90, nat: 'INT', flag: '🇵🇹' },
+    { name: 'Warren Zaïre-Emery', pos: 'CM', age: 20, ovr: 82, pot: 92, nat: 'FRA', flag: '🇫🇷' }
   ]
 };
 
