@@ -1,0 +1,19 @@
+{
+  "name": "Fotbalová Kariéra FC",
+  "short_name": "Kariéra FC",
+  "description": "Mobilní fotbalový manažer a simulátor kariéry s přestupy, skautingem, evropskými poháry a Road to Glory.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b111e",
+  "theme_color": "#0b111e",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
