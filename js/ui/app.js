@@ -1560,13 +1560,19 @@ function openNegotiationModal(playerId) {
             </div>
           </div>
 
+          ${loanOv.overflowWeekly > 0 ? `
+            <div id="neg-loan-overflow-warn" class="text-xs mt-8" style="color:var(--orange);background:rgba(251,146,60,0.12);padding:7px 9px;border-radius:8px;">
+              ⚠️ Překročení platového limitu o <strong>${formatWage(loanOv.overflowWeekly)}</strong> → strhne se <strong>${formatMoney(loanOv.transferOverflowCost)}</strong> z přestupového rozpočtu (celkem <strong>${formatMoney(loanOv.totalTransferCost)}</strong>).
+            </div>
+          ` : ''}
+
           <label class="row mt-8 text-xs" style="cursor:pointer;">
             <input type="checkbox" id="neg-loan-opt" ${loanOption ? 'checked' : ''} style="width:auto;" />
             <span>Zahrnout opci na přestup (${formatMoney(Math.round((player.value * 1.08) / 100000) * 100000)})</span>
           </label>
 
           <button class="btn btn-primary btn-block mt-12" id="neg-send-loan" ${!loanOv.canAfford ? 'disabled' : ''}>
-            ${loanOv.canAfford ? `🤝 Odeslat nabídku na hostování (${formatMoney(loanOv.totalTransferCost)})` : 'Nedostatek financí'}
+            ${loanOv.canAfford ? `🤝 Odeslat nabídku na hostování (${formatMoney(loanOv.totalTransferCost)})` : `Nedostatek financí (potřeba ${formatMoney(loanOv.totalTransferCost)})`}
           </button>
         </div>
       ` : step === 'club' ? `
@@ -1651,11 +1657,15 @@ function openNegotiationModal(playerId) {
           rng.value = String(loanFeeOffer);
         }
         if (inp && document.activeElement !== inp) inp.value = String(loanFeeOffer);
+        const warn = root.querySelector('#neg-loan-overflow-warn');
+        if (warn && nextLoanOv.overflowWeekly > 0) {
+          warn.innerHTML = `⚠️ Překročení platového limitu o <strong>${formatWage(nextLoanOv.overflowWeekly)}</strong> → strhne se <strong>${formatMoney(nextLoanOv.transferOverflowCost)}</strong> z přestupového rozpočtu (celkem <strong>${formatMoney(nextLoanOv.totalTransferCost)}</strong>).`;
+        }
         if (btn) {
           btn.disabled = !nextLoanOv.canAfford;
           btn.textContent = nextLoanOv.canAfford
             ? `🤝 Odeslat nabídku na hostování (${formatMoney(nextLoanOv.totalTransferCost)})`
-            : 'Nedostatek financí';
+            : `Nedostatek financí (potřeba ${formatMoney(nextLoanOv.totalTransferCost)})`;
         }
       };
       root.querySelector('#neg-loan-fee')?.addEventListener('input', (e) => updateLoanFeeUI(Number(e.target.value)));
