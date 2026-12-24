@@ -49,7 +49,7 @@ import {
   completeContractRenewal,
   evaluateOutgoingCounter,
   respondIncomingOffer
-} from '../engine/transfers.js';
+} from '../engine/transfers.js?v=15';
 import { listSaves, saveWorld, loadWorld, deleteSave } from '../engine/storage.js';
 import {
   escapeHtml,
@@ -1761,7 +1761,7 @@ function openOutgoingNegotiationModal(offerId) {
       <div class="col mt-12">
         <div class="row-between">
           <label class="text-xs muted fw-bold">TVŮJ POŽADAVEK (PROTINABÍDKA)</label>
-          <strong style="color:var(--gold);">${formatMoney(demandFee)}</strong>
+          <strong id="outneg-demand-val" style="color:var(--gold);">${formatMoney(demandFee)}</strong>
         </div>
         <input type="range" id="outneg-range" min="${sliderMin}" max="${sliderMax}" step="${stepVal}" value="${demandFee}" />
 
@@ -1775,7 +1775,10 @@ function openOutgoingNegotiationModal(offerId) {
       root.querySelector('#outneg-close')?.addEventListener('click', closeModal);
       root.querySelector('#outneg-range')?.addEventListener('input', (e) => {
         demandFee = Number(e.target.value);
-        renderModal();
+        const valEl = root.querySelector('#outneg-demand-val');
+        const btnEl = root.querySelector('#outneg-counter');
+        if (valEl) valEl.textContent = formatMoney(demandFee);
+        if (btnEl) btnEl.textContent = `💬 Požadovat ${formatMoney(demandFee)}`;
       });
       root.querySelector('#outneg-accept')?.addEventListener('click', () => {
         const ok = respondIncomingOffer(w, offer.id, true);

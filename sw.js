@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotbalova-kariera-v14';
+const CACHE_NAME = 'fotbalova-kariera-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -33,8 +33,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const req = url.origin === self.location.origin
+    ? new Request(event.request, { cache: 'no-cache' })
+    : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
