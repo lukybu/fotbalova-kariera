@@ -27,7 +27,7 @@ import {
   evaluateManagerAfterMatch,
   acceptNewManagerJob,
   processEndOfSeason
-} from '../engine/season.js';
+} from '../engine/season.js?v=16';
 import {
   ROLE_LABELS,
   DEV_PLANS,
@@ -46,10 +46,11 @@ import {
   evaluatePlayerContract,
   completeIncomingTransfer,
   completeIncomingLoan,
+  exerciseLoanOption,
   completeContractRenewal,
   evaluateOutgoingCounter,
   respondIncomingOffer
-} from '../engine/transfers.js?v=15';
+} from '../engine/transfers.js?v=16';
 import { listSaves, saveWorld, loadWorld, deleteSave } from '../engine/storage.js';
 import {
   escapeHtml,
@@ -1544,9 +1545,13 @@ function openNegotiationModal(playerId) {
         <div class="col mt-12">
           <div class="row-between">
             <label class="text-xs muted fw-bold">POPLATEK ZA HOSTOVÁNÍ</label>
-            <strong style="color:var(--gold);">${formatMoney(loanFeeOffer)}</strong>
+            <strong id="neg-loan-fee-val" style="color:var(--gold);">${formatMoney(loanFeeOffer)}</strong>
           </div>
-          <input type="range" id="neg-loan-fee" min="0" max="${Math.max(250000, Math.round(player.value * 0.22))}" step="25000" value="${loanFeeOffer}" />
+          <input type="range" id="neg-loan-fee" min="0" max="${Math.max(250000, Math.round(player.value * 0.22), loanFeeOffer)}" step="25000" value="${loanFeeOffer}" />
+          <div class="row mt-8" style="gap:8px;align-items:center;">
+            <label class="text-xs muted" for="neg-loan-fee-input" style="white-space:nowrap;">Vlastní částka (€):</label>
+            <input type="number" id="neg-loan-fee-input" min="0" step="25000" value="${loanFeeOffer}" style="flex:1;" />
+          </div>
 
           <div class="row-between mt-8">
             <label class="text-xs muted fw-bold">PODÍL NA PLATU (${formatWage(loanMyWage)})</label>
@@ -1568,9 +1573,13 @@ function openNegotiationModal(playerId) {
         <div class="col mt-12">
           <div class="row-between">
             <label class="text-xs muted fw-bold">NABÍDKA KLUBU</label>
-            <strong style="color:var(--gold);">${formatMoney(feeOffer)}</strong>
+            <strong id="neg-fee-val-lbl" style="color:var(--gold);">${formatMoney(feeOffer)}</strong>
           </div>
           <input type="range" id="neg-fee-range" min="${Math.round(player.value * 0.5)}" max="${feeSliderMax}" step="${player.value >= 1000000 ? 100000 : 25000}" value="${feeOffer}" />
+          <div class="row mt-8" style="gap:8px;align-items:center;">
+            <label class="text-xs muted" for="neg-fee-input" style="white-space:nowrap;">Vlastní částka (€):</label>
+            <input type="number" id="neg-fee-input" min="0" step="${player.value >= 1000000 ? 100000 : 25000}" value="${feeOffer}" style="flex:1;" />
+          </div>
           ${lastCounterFee !== null && feeOffer < lastCounterFee ? `
             <button class="btn btn-gold btn-sm btn-block mt-8" id="neg-accept-counter" ${lastCounterFee > userClub.budget ? 'disabled' : ''}>
               ✅ Přijmout protinabídku klubu (${formatMoney(lastCounterFee)})
@@ -1587,9 +1596,13 @@ function openNegotiationModal(playerId) {
         <div class="col mt-12">
           <div class="row-between">
             <label class="text-xs muted fw-bold">TÝDENNÍ PLAT</label>
-            <strong style="color:var(--gold);">${formatWage(wageOffer)}</strong>
+            <strong id="neg-wage-val-lbl" style="color:var(--gold);">${formatWage(wageOffer)}</strong>
           </div>
-          <input type="range" id="neg-wage-range" min="${Math.max(500, Math.round(player.wage * 0.7))}" max="${Math.round(player.wage * 2.6)}" step="${player.wage >= 5000 ? 500 : 100}" value="${wageOffer}" />
+          <input type="range" id="neg-wage-range" min="${Math.max(500, Math.round(player.wage * 0.7))}" max="${Math.max(Math.round(player.wage * 2.6), wageOffer)}" step="${player.wage >= 5000 ? 500 : 100}" value="${wageOffer}" />
+          <div class="row mt-8" style="gap:8px;align-items:center;">
+            <label class="text-xs muted" for="neg-wage-input" style="white-space:nowrap;">Vlastní plat (€/týd.):</label>
+            <input type="number" id="neg-wage-input" min="500" step="${player.wage >= 5000 ? 500 : 100}" value="${wageOffer}" style="flex:1;" />
+          </div>
 
           ${ov.overflowWeekly > 0 ? `
             <div class="text-xs" style="color:var(--orange);background:rgba(251,146,60,0.12);padding:7px 9px;border-radius:8px;">
@@ -1625,7 +1638,28 @@ function openNegotiationModal(playerId) {
           renderModal();
         });
       });
-      root.querySelector('#neg-loan-fee')?.addEventListener('input', (e) => { loanFeeOffer = Number(e.target.value); renderModal(); });
+      const updateLoanFeeUI = (val) => {
+        loanFeeOffer = Math.max(0, Math.round(val || 0));
+        const nextLoanOv = calcWageOverflow(w, userClub, loanMyWage, loanFeeOffer);
+        const lbl = root.querySelector('#neg-loan-fee-val');
+        const rng = root.querySelector('#neg-loan-fee');
+        const inp = root.querySelector('#neg-loan-fee-input');
+        const btn = root.querySelector('#neg-send-loan');
+        if (lbl) lbl.textContent = formatMoney(loanFeeOffer);
+        if (rng) {
+          if (loanFeeOffer > Number(rng.max)) rng.max = String(loanFeeOffer);
+          rng.value = String(loanFeeOffer);
+        }
+        if (inp && document.activeElement !== inp) inp.value = String(loanFeeOffer);
+        if (btn) {
+          btn.disabled = !nextLoanOv.canAfford;
+          btn.textContent = nextLoanOv.canAfford
+            ? `🤝 Odeslat nabídku na hostování (${formatMoney(nextLoanOv.totalTransferCost)})`
+            : 'Nedostatek financí';
+        }
+      };
+      root.querySelector('#neg-loan-fee')?.addEventListener('input', (e) => updateLoanFeeUI(Number(e.target.value)));
+      root.querySelector('#neg-loan-fee-input')?.addEventListener('input', (e) => updateLoanFeeUI(Number(e.target.value)));
       root.querySelectorAll('[data-loan-pct]').forEach(btn => {
         btn.addEventListener('click', () => { loanWageShare = Number(btn.dataset.loanPct); renderModal(); });
       });
@@ -1644,13 +1678,31 @@ function openNegotiationModal(playerId) {
           renderModal();
         }
       });
-      const feeRange = root.querySelector('#neg-fee-range');
-      if (feeRange) {
-        feeRange.addEventListener('input', (e) => {
-          feeOffer = Number(e.target.value);
-          renderModal();
-        });
-      }
+      const updateFeeUI = (val) => {
+        feeOffer = Math.max(0, Math.round(val || 0));
+        const lbl = root.querySelector('#neg-fee-val-lbl');
+        const rng = root.querySelector('#neg-fee-range');
+        const inp = root.querySelector('#neg-fee-input');
+        const btn = root.querySelector('#neg-send-bid');
+        if (lbl) lbl.textContent = formatMoney(feeOffer);
+        if (rng) {
+          if (feeOffer > Number(rng.max)) rng.max = String(feeOffer);
+          if (feeOffer < Number(rng.min)) rng.min = String(feeOffer);
+          rng.value = String(feeOffer);
+        }
+        if (inp && document.activeElement !== inp) inp.value = String(feeOffer);
+        if (btn) {
+          const isMeetsCounter = lastCounterFee !== null && feeOffer >= lastCounterFee;
+          btn.disabled = feeOffer > userClub.budget;
+          btn.textContent = feeOffer > userClub.budget
+            ? 'Nedostatek financí'
+            : isMeetsCounter
+              ? `✅ Přijmout ${formatMoney(feeOffer)}`
+              : '💰 Odeslat nabídku';
+        }
+      };
+      root.querySelector('#neg-fee-range')?.addEventListener('input', (e) => updateFeeUI(Number(e.target.value)));
+      root.querySelector('#neg-fee-input')?.addEventListener('input', (e) => updateFeeUI(Number(e.target.value)));
       root.querySelector('#neg-fee-val')?.addEventListener('click', () => {
         feeOffer = player.value;
         renderModal();
@@ -1679,13 +1731,29 @@ function openNegotiationModal(playerId) {
         renderModal();
       });
 
-      const wageRange = root.querySelector('#neg-wage-range');
-      if (wageRange) {
-        wageRange.addEventListener('input', (e) => {
-          wageOffer = Number(e.target.value);
-          renderModal();
-        });
-      }
+      const updateWageUI = (val) => {
+        wageOffer = Math.max(500, Math.round(val || 0));
+        const nextOv = calcWageOverflow(w, userClub, wageOffer, agreedFee);
+        const lbl = root.querySelector('#neg-wage-val-lbl');
+        const rng = root.querySelector('#neg-wage-range');
+        const inp = root.querySelector('#neg-wage-input');
+        const btn = root.querySelector('#neg-send-contract');
+        if (lbl) lbl.textContent = formatWage(wageOffer);
+        if (rng) {
+          if (wageOffer > Number(rng.max)) rng.max = String(wageOffer);
+          if (wageOffer < Number(rng.min)) rng.min = String(wageOffer);
+          rng.value = String(wageOffer);
+        }
+        if (inp && document.activeElement !== inp) inp.value = String(wageOffer);
+        if (btn) {
+          btn.disabled = !nextOv.canAfford;
+          btn.textContent = nextOv.canAfford
+            ? `✍️ Podepsat smlouvu (celkem ${formatMoney(nextOv.totalTransferCost)})`
+            : 'Nedostatek financí (ani z přestupů)';
+        }
+      };
+      root.querySelector('#neg-wage-range')?.addEventListener('input', (e) => updateWageUI(Number(e.target.value)));
+      root.querySelector('#neg-wage-input')?.addEventListener('input', (e) => updateWageUI(Number(e.target.value)));
       root.querySelectorAll('[data-neg-role]').forEach(btn => {
         btn.addEventListener('click', () => {
           roleOffer = btn.dataset.negRole;
@@ -1764,6 +1832,10 @@ function openOutgoingNegotiationModal(offerId) {
           <strong id="outneg-demand-val" style="color:var(--gold);">${formatMoney(demandFee)}</strong>
         </div>
         <input type="range" id="outneg-range" min="${sliderMin}" max="${sliderMax}" step="${stepVal}" value="${demandFee}" />
+        <div class="row mt-8" style="gap:8px;align-items:center;">
+          <label class="text-xs muted" for="outneg-input" style="white-space:nowrap;">Vlastní částka (€):</label>
+          <input type="number" id="outneg-input" min="0" step="${stepVal}" value="${demandFee}" style="flex:1;" />
+        </div>
 
         <div class="grid-2 mt-8">
           <button class="btn btn-primary btn-sm" id="outneg-accept">✅ Přijmout ${formatMoney(offer.amount)}</button>
@@ -1773,13 +1845,23 @@ function openOutgoingNegotiationModal(offerId) {
       </div>
     `, (root) => {
       root.querySelector('#outneg-close')?.addEventListener('click', closeModal);
-      root.querySelector('#outneg-range')?.addEventListener('input', (e) => {
-        demandFee = Number(e.target.value);
+      const updateDemandUI = (val) => {
+        demandFee = Math.max(0, Math.round(val || 0));
         const valEl = root.querySelector('#outneg-demand-val');
+        const rngEl = root.querySelector('#outneg-range');
+        const inpEl = root.querySelector('#outneg-input');
         const btnEl = root.querySelector('#outneg-counter');
         if (valEl) valEl.textContent = formatMoney(demandFee);
+        if (rngEl) {
+          if (demandFee > Number(rngEl.max)) rngEl.max = String(demandFee);
+          if (demandFee < Number(rngEl.min)) rngEl.min = String(demandFee);
+          rngEl.value = String(demandFee);
+        }
+        if (inpEl && document.activeElement !== inpEl) inpEl.value = String(demandFee);
         if (btnEl) btnEl.textContent = `💬 Požadovat ${formatMoney(demandFee)}`;
-      });
+      };
+      root.querySelector('#outneg-range')?.addEventListener('input', (e) => updateDemandUI(Number(e.target.value)));
+      root.querySelector('#outneg-input')?.addEventListener('input', (e) => updateDemandUI(Number(e.target.value)));
       root.querySelector('#outneg-accept')?.addEventListener('click', () => {
         const ok = respondIncomingOffer(w, offer.id, true);
         persist();
@@ -1864,6 +1946,12 @@ function openPlayerDetailModal(playerId) {
   if (!p) return;
   const userClub = getUserClub();
   const avgRating = p.stats.apps > 0 ? (p.stats.ratingSum / p.stats.apps).toFixed(2) : '-';
+  const isLoan = !!p.loanFromClubId;
+  const parentClub = isLoan && p.loanFromClubId !== 'EXT' ? getClub(p.loanFromClubId) : null;
+  const loanFromName = parentClub ? parentClub.name : (p.loanFromExternal || 'Zahraniční klub');
+  const growthXp = Math.round(p.growthXp || 0);
+  const growthPct = Math.max(0, Math.min(100, growthXp));
+  const declinePct = growthXp < 0 ? Math.min(100, Math.abs(growthXp)) : 0;
 
   openModal(`
     <div class="row-between">
@@ -1872,7 +1960,7 @@ function openPlayerDetailModal(playerId) {
         ${renderPosTag(p.pos)}
         <div>
           <div class="fw-bold" style="font-size:16px;">${p.flag} ${escapeHtml(p.name)}</div>
-          <div class="text-xs muted">${p.age} let · POT ${p.pot} · Smlouva ${p.contract} r.</div>
+          <div class="text-xs muted">${p.age} let · POT ${p.pot} · ${isLoan ? 'Hostování (1 sezóna)' : `Smlouva ${p.contract} r.`}</div>
         </div>
       </div>
       <button class="btn btn-secondary btn-sm" id="pd-close">✕</button>
@@ -1890,6 +1978,23 @@ function openPlayerDetailModal(playerId) {
       <div class="row-between mt-8"><span>Ego & Role:</span><strong style="color:${getEgoLabel(p.ego).color};">${getEgoLabel(p.ego).text} (${p.ego ?? 65}) · ${ROLE_LABELS[p.role] || 'Základ'}</strong></div>
       <div class="row-between mt-8"><span>Průměrná známka:</span><strong>${avgRating}</strong></div>
       <div class="row-between mt-8"><span>Kondice / Morálka:</span><strong>${Math.round(p.stamina)}% / ${Math.round(p.morale)}%</strong></div>
+      <div class="mt-8">
+        <div class="row-between">
+          <span>${growthXp < 0 ? '📉 Riziko poklesu OVR:' : '📈 Růst ratingu:'}</span>
+          <strong style="color:${growthXp < 0 ? 'var(--red)' : 'var(--accent-bright)'};">
+            ${growthXp < 0 ? `${declinePct}% → OVR ${Math.max(48, p.ovr - 1)}` : (p.ovr >= p.pot && p.age >= 27 ? 'Na maximu' : `${growthPct}% → OVR ${p.ovr + 1}`)}
+          </strong>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-top:4px;">
+          <div style="height:100%;width:${growthXp < 0 ? declinePct : growthPct}%;background:${growthXp < 0 ? 'var(--red)' : 'var(--accent-bright)'};"></div>
+        </div>
+      </div>
+      ${isLoan ? `
+        <div class="row-between mt-8" style="color:var(--blue);">
+          <span>🤝 Hostování z:</span>
+          <strong>${escapeHtml(loanFromName)} ${p.loanOptionFee ? `(opce ${formatMoney(p.loanOptionFee)})` : '(bez opce)'}</strong>
+        </div>
+      ` : ''}
       ${p.injury ? `<div class="row-between mt-8" style="color:var(--red);"><span>🚑 Zranění:</span><strong>${escapeHtml(p.injury.name)} (mimo do ${escapeHtml(p.injury.returnDate || `${p.injury.roundsLeft} kol`)})</strong></div>` : ''}
     </div>
 
@@ -1897,15 +2002,43 @@ function openPlayerDetailModal(playerId) {
       <a class="btn btn-secondary btn-block" href="https://www.transfermarkt.co.uk/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(p.name)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center;">
         🌐 Ověřit na Transfermarkt.co.uk
       </a>
-      <button class="btn btn-secondary btn-block" id="pd-toggle-list">
-        ${p.transferListed ? '❌ Odebrat z přestupové listiny' : '🏷️ Dát na přestupovou listinu (přitáhne nabídky)'}
-      </button>
-      <button class="btn btn-secondary btn-block" id="pd-renew">✍️ Jednat o nové smlouvě (plat, role, délka)</button>
-      <button class="btn btn-danger btn-block" id="pd-quicksell">💸 Rychlý prodej za ${formatMoney(Math.round(p.value * 0.85))}</button>
+      ${isLoan ? `
+        ${p.loanOptionFee ? `
+          <button class="btn btn-gold btn-block" id="pd-buy-option" ${userClub.budget < p.loanOptionFee ? 'disabled' : ''}>
+            ${userClub.budget >= p.loanOptionFee
+              ? `💰 Uplatnit opci a vykoupit za ${formatMoney(p.loanOptionFee)}`
+              : `Nedostatek financí na opci (${formatMoney(p.loanOptionFee)})`}
+          </button>
+        ` : ''}
+        <div class="text-xs muted" style="text-align:center;padding:4px;">
+          Hráč je pouze na hostování — nelze ho prodat ani dát na přestupovou listinu, dokud ho natrvalo nevykoupíš.
+        </div>
+      ` : `
+        <button class="btn btn-secondary btn-block" id="pd-toggle-list">
+          ${p.transferListed ? '❌ Odebrat z přestupové listiny' : '🏷️ Dát na přestupovou listinu (přitáhne nabídky)'}
+        </button>
+        <button class="btn btn-secondary btn-block" id="pd-renew">✍️ Jednat o nové smlouvě (plat, role, délka)</button>
+        <button class="btn btn-danger btn-block" id="pd-quicksell">💸 Rychlý prodej za ${formatMoney(Math.round(p.value * 0.85))}</button>
+      `}
     </div>
   `, (root) => {
     root.querySelector('#pd-close')?.addEventListener('click', closeModal);
+    root.querySelector('#pd-buy-option')?.addEventListener('click', () => {
+      const res = exerciseLoanOption(w, p.id);
+      if (res.ok) {
+        persist();
+        closeModal();
+        showToast(res.message);
+        render();
+      } else {
+        showToast(`⚠️ ${res.message}`);
+      }
+    });
     root.querySelector('#pd-toggle-list')?.addEventListener('click', () => {
+      if (p.loanFromClubId) {
+        showToast('⚠️ Hráče na hostování nelze dát na přestupovou listinu!');
+        return;
+      }
       p.transferListed = !p.transferListed;
       persist();
       closeModal();
@@ -1913,9 +2046,17 @@ function openPlayerDetailModal(playerId) {
       render();
     });
     root.querySelector('#pd-renew')?.addEventListener('click', () => {
+      if (p.loanFromClubId) {
+        showToast('⚠️ Smlouvu lze prodloužit jen kmenovým hráčům.');
+        return;
+      }
       openContractRenewalModal(p.id);
     });
     root.querySelector('#pd-quicksell')?.addEventListener('click', () => {
+      if (p.loanFromClubId) {
+        showToast('⚠️ Hráče na hostování nemůžeš prodat!');
+        return;
+      }
       const squad = w.players.filter(x => x.clubId === userClub.id);
       if (squad.length <= 13) {
         showToast('⚠️ Kádr musí mít alespoň 13 hráčů!');

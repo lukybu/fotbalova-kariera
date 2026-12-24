@@ -215,9 +215,10 @@ export function tickScoutsAndOffers(world) {
   const winStatus = getTransferWindowStatus(world);
   if (winStatus.isOpen && world.round > 0 && world.round % 2 === 0 && world.incomingOffers.length < 3) {
     const userSquad = world.players.filter(p => p.clubId === world.userClubId);
-    if (userSquad.length > 16) {
-      const listed = userSquad.filter(p => p.transferListed);
-      const pool = listed.length > 0 ? listed : userSquad.filter(p => p.ovr >= userClub.baseOvr - 2);
+    const sellableSquad = userSquad.filter(p => !p.loanFromClubId);
+    if (userSquad.length > 16 && sellableSquad.length > 0) {
+      const listed = sellableSquad.filter(p => p.transferListed);
+      const pool = listed.length > 0 ? listed : sellableSquad.filter(p => p.ovr >= userClub.baseOvr - 2);
       if (pool.length > 0) {
         const target = pool[Math.floor(Math.random() * pool.length)];
         const buyers = world.clubs.filter(c =>
@@ -469,6 +470,7 @@ export function completeIncomingLoan(world, player, loanFee, wageSharePct, optio
   player.loanFromClubId = player.clubId;
   player.loanFromExternal = player.externalClub || null;
   player.loanOptionFee = optionFee;
+  player.transferListed = false;
   player.clubId = userClub.id;
   player.wage = myWeeklyWage;
   player.scouted = true;
@@ -497,6 +499,55 @@ export function completeIncomingLoan(world, player, loanFee, wageSharePct, optio
     type: 'transfer'
   });
   return true;
+}
+
+export function exerciseLoanOption(world, playerId) {
+  const userClub = world.clubs.find(c => c.id === world.userClubId);
+  const player = world.players.find(p => p.id === playerId);
+  if (!userClub || !player || player.clubId !== userClub.id || !player.loanFromClubId || !player.loanOptionFee) {
+    return { ok: false, message: 'Tento hráč nemá aktivní opci na přestup.' };
+  }
+  const fee = player.loanOptionFee;
+  if (userClub.budget < fee) {
+    return { ok: false, message: `Nedostatek financí na uplatnění opce (${formatMoney(fee)}).` };
+  }
+
+  const parentClub = player.loanFromClubId !== 'EXT'
+    ? world.clubs.find(c => c.id === player.loanFromClubId)
+    : null;
+  const fromName = parentClub ? parentClub.name : (player.loanFromExternal || 'Zahraniční klub');
+
+  userClub.budget -= fee;
+  if (parentClub) parentClub.budget += fee;
+
+  player.loanFromClubId = null;
+  player.loanFromExternal = null;
+  player.loanOptionFee = null;
+  player.externalClub = null;
+  player.contract = Math.min(getMaxContractYears(player.age), 4);
+  player.morale = Math.min(99, (player.morale || 80) + 8);
+
+  world.transferHistory.unshift({
+    season: world.season,
+    round: world.round,
+    type: 'IN',
+    playerName: `${player.name} (Opce)`,
+    pos: player.pos,
+    ovr: player.ovr,
+    from: fromName,
+    to: userClub.name,
+    fee
+  });
+
+  world.news.unshift({
+    id: nextId('n'),
+    round: world.round,
+    title: `✍️ Uplatněna opce: ${player.name} přestupuje natrvalo!`,
+    body: `${userClub.name} uplatnil přestupovou opci ${formatMoney(fee)} a vykoupil hráče ${player.name} z ${fromName}.`,
+    type: 'transfer'
+  });
+
+  return { ok: true, fee, message: `✅ Opce uplatněna! ${player.name} je nyní tvůj hráč za ${formatMoney(fee)}.` };
 }
 
 export function completeContractRenewal(world, player, newWage, newYears, newRole) {
@@ -603,7 +654,7 @@ export function respondIncomingOffer(world, offerId, accept) {
   const userClub = world.clubs.find(c => c.id === world.userClubId);
   const buyer = world.clubs.find(c => c.id === offer.buyerClubId);
   const player = world.players.find(p => p.id === offer.playerId);
-  if (!player || !buyer || player.clubId !== userClub.id) return false;
+  if (!player || !buyer || player.clubId !== userClub.id || player.loanFromClubId) return false;
 
   const userSquad = world.players.filter(p => p.clubId === userClub.id);
   if (userSquad.length <= 13) return false; // Prevent selling below playable squad

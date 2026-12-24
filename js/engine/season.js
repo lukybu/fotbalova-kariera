@@ -326,6 +326,100 @@ export function updateDynamicMarketValues(world) {
   }
 }
 
+function getDevPlanMultiplier(p) {
+  const plan = p.devPlan || 'balanced';
+  if (plan === 'balanced') return 1.0;
+  const pos = p.pos || '';
+  const match =
+    (plan === 'finishing' && ['ST', 'CF', 'LW', 'RW', 'CAM'].includes(pos)) ||
+    (plan === 'pace' && ['LW', 'RW', 'LB', 'RB', 'ST'].includes(pos)) ||
+    (plan === 'playmaker' && ['CM', 'CAM', 'CDM', 'LW', 'RW'].includes(pos)) ||
+    (plan === 'defense' && ['CB', 'LB', 'RB', 'CDM'].includes(pos)) ||
+    (plan === 'gk' && pos === 'GK');
+  return match ? 1.35 : 1.18;
+}
+
+export function updatePlayerDevelopment(world) {
+  for (const p of world.players) {
+    if (p.clubId === 'YOUTH') continue;
+    if (p.seasonStartOvr == null) p.seasonStartOvr = p.ovr;
+    if (p.growthXp == null) p.growthXp = 0;
+
+    const apps = p.stats?.apps || 0;
+    const recentApps = Math.max(0, apps - (p.lastDevApps || 0));
+    p.lastDevApps = apps;
+    const avgRating = apps > 0 ? (p.stats.ratingSum / apps) : 6.6;
+    const isUserPlayer = p.clubId === world.userClubId;
+
+    if (p.age <= 31) {
+      const canBreakPot = p.age <= 27 && apps >= 10 && avgRating >= 7.45 && p.ovr < 96;
+      if (p.ovr < p.pot || canBreakPot) {
+        let base = 0;
+        if (p.age <= 19) base = 24;
+        else if (p.age <= 22) base = 18;
+        else if (p.age <= 25) base = 11;
+        else if (p.age <= 28) base = 5;
+        else base = (avgRating >= 7.3 && recentApps >= 3) ? 3 : 0;
+
+        if (p.ovr >= p.pot && canBreakPot) base = Math.min(base, 10);
+
+        const playMult = recentApps >= 4 ? 1.25 : recentApps >= 2 ? 0.95 : recentApps === 1 ? 0.55 : (p.age <= 20 ? 0.25 : 0.1);
+        const formMult = apps < 2 ? 0.9 : avgRating >= 7.6 ? 1.45 : avgRating >= 7.2 ? 1.22 : avgRating >= 6.8 ? 1.0 : avgRating >= 6.4 ? 0.72 : 0.4;
+        const planMult = getDevPlanMultiplier(p);
+        const moraleMult = (p.morale ?? 75) >= 82 ? 1.1 : (p.morale ?? 75) < 50 ? 0.7 : 1.0;
+        const injuryMult = p.injury ? 0.35 : 1.0;
+        const gapMult = (p.pot - p.ovr) >= 8 ? 1.15 : 1.0;
+
+        const xpGain = base * playMult * formMult * planMult * moraleMult * injuryMult * gapMult;
+        p.growthXp = Math.min(180, Math.max(0, p.growthXp) + xpGain);
+
+        while (p.growthXp >= 100 && (p.ovr < p.pot || (canBreakPot && p.ovr < 96))) {
+          p.growthXp -= 100;
+          p.ovr = Math.min(96, p.ovr + 1);
+          if (p.ovr > p.pot) p.pot = p.ovr;
+          p.value = calcPlayerValue(p.ovr, p.age, p.pot, p.pos);
+          p.wage = calcPlayerWage(p.ovr, p.age);
+          if (isUserPlayer) {
+            world.news.unshift({
+              id: nextId('n'),
+              round: world.round,
+              title: `📈 Růst ratingu: ${p.name} (${p.ovr})`,
+              body: `${p.name} se díky výkonům a tréninku zlepšil na OVR ${p.ovr} (průměrná známka ${avgRating.toFixed(2)}).`,
+              type: 'info'
+            });
+          }
+        }
+        if (p.ovr >= p.pot && !canBreakPot) {
+          p.growthXp = Math.min(p.growthXp, 99);
+        }
+      }
+    } else {
+      // Realistic gradual veteran decline (32+)
+      let decline = p.age === 32 ? 8 : p.age === 33 ? 12 : p.age === 34 ? 17 : 24;
+      if (avgRating >= 7.1 && recentApps >= 3) decline *= 0.6;
+      else if (recentApps === 0) decline *= 1.35;
+      if (p.injury) decline *= 1.3;
+
+      p.growthXp = Math.max(-180, Math.min(0, p.growthXp) - decline);
+      while (p.growthXp <= -100 && p.ovr > 48) {
+        p.growthXp += 100;
+        p.ovr = Math.max(48, p.ovr - 1);
+        p.value = calcPlayerValue(p.ovr, p.age, p.pot, p.pos);
+        p.wage = calcPlayerWage(p.ovr, p.age);
+        if (isUserPlayer) {
+          world.news.unshift({
+            id: nextId('n'),
+            round: world.round,
+            title: `📉 Pokles ratingu: ${p.name} (${p.ovr})`,
+            body: `Věk se podepisuje na formě hráče ${p.name} (${p.age} let), jeho rating klesl na OVR ${p.ovr}.`,
+            type: 'info'
+          });
+        }
+      }
+    }
+  }
+}
+
 export function awardMatchRevenue(world, nextMatch, userGF, userGA) {
   const userClub = world.clubs.find(c => c.id === world.userClubId);
   if (!userClub || !nextMatch) return 0;
@@ -559,9 +653,10 @@ export function completeLeagueRound(world, onRoundTick = null) {
     }
   }
 
-  // Dynamic market value updates every 5 rounds
+  // Dynamic market value & realistic player rating development every 5 rounds
   if (world.round > 0 && world.round % 5 === 0) {
     updateDynamicMarketValues(world);
+    updatePlayerDevelopment(world);
   }
 
   // Recover stamina & tick down injuries between weeks
@@ -734,32 +829,38 @@ export function processEndOfSeason(world) {
     l2.clubIds = l2.clubIds.filter(id => !promoted.includes(id)).concat(relegated);
   }
 
-  // Age players, grow young players, decline veterans, reset season stats
+  // Age players, finalize realistic season development & dynamic potential, reset season stats
   const retiredIds = new Set();
   for (const p of world.players) {
+    const startOvr = p.seasonStartOvr ?? p.ovr;
+    const apps = p.stats?.apps || 0;
+    const avgRating = apps > 0 ? (p.stats.ratingSum / apps) : 6.6;
+
+    // Dynamic potential adjustment based on full-season performance
+    if (p.age <= 24 && apps >= 12) {
+      if (avgRating >= 7.5) p.pot = Math.min(96, p.pot + 2);
+      else if (avgRating >= 7.2) p.pot = Math.min(96, p.pot + 1);
+      else if (avgRating < 6.3 && p.pot > p.ovr + 2) p.pot = Math.max(p.ovr, p.pot - 1);
+    }
+
+    // Final season-end XP nudge for standout / declining seasons
+    if (p.growthXp == null) p.growthXp = 0;
+    if (p.age <= 23 && p.ovr < p.pot && apps >= 15 && avgRating >= 7.0) {
+      p.growthXp += avgRating >= 7.4 ? 28 : 16;
+      if (p.growthXp >= 100) {
+        p.growthXp -= 100;
+        p.ovr = Math.min(p.pot, p.ovr + 1);
+      }
+    } else if (p.age >= 33) {
+      p.growthXp -= (p.age >= 35 ? 24 : 12);
+      if (p.growthXp <= -100 && p.ovr > 48) {
+        p.growthXp += 100;
+        p.ovr = Math.max(48, p.ovr - 1);
+      }
+    }
+
     p.age++;
     p.contract = Math.max(1, p.contract - 1);
-    const oldOvr = p.ovr;
-
-    if (p.age <= 20 && p.ovr < p.pot) {
-      // Realistic teenage growth: typically +1 to +2 OVR/season (+3 only for rare breakout prodigies)
-      const playBoost = p.stats.apps >= 18 ? 1 : 0;
-      const devBoost = (p.devPlan && p.devPlan !== 'balanced' && Math.random() < 0.30) ? 1 : 0;
-      const gain = Math.min(p.pot - p.ovr, 1 + playBoost + devBoost);
-      p.ovr += gain;
-    } else if (p.age <= 23 && p.ovr < p.pot) {
-      // Realistic U23 growth: typically +1 OVR/season (occasionally +2 with heavy minutes + dev plan)
-      let gain = (p.stats.apps >= 12 || Math.random() < 0.55) ? 1 : 0;
-      if (gain > 0 && p.stats.apps >= 20 && p.devPlan && p.devPlan !== 'balanced' && Math.random() < 0.25) {
-        gain += 1;
-      }
-      p.ovr += Math.min(p.pot - p.ovr, gain);
-    } else if (p.age <= 26 && p.ovr < p.pot && p.stats.apps >= 15 && Math.random() < 0.30) {
-      p.ovr += 1;
-    } else if (p.age >= 32) {
-      const drop = p.age >= 35 ? (1 + (Math.random() < 0.6 ? 1 : 0)) : (Math.random() < 0.5 ? 1 : 0);
-      p.ovr = Math.max(48, p.ovr - drop);
-    }
 
     // Return loaned-in players to parent club at end of season
     if (p.loanFromClubId) {
@@ -771,10 +872,12 @@ export function processEndOfSeason(world) {
       userClub.lineup = (userClub.lineup || []).filter(id => id !== p.id);
     }
 
-    if (p.clubId === world.userClubId && p.ovr > oldOvr) {
-      summary.topGrowers.push({ name: p.name, pos: p.pos, oldOvr, newOvr: p.ovr, delta: p.ovr - oldOvr });
+    if (p.clubId === world.userClubId && p.ovr > startOvr) {
+      summary.topGrowers.push({ name: p.name, pos: p.pos, oldOvr: startOvr, newOvr: p.ovr, delta: p.ovr - startOvr });
     }
 
+    p.seasonStartOvr = p.ovr;
+    p.lastDevApps = 0;
     p.value = calcPlayerValue(p.ovr, p.age, p.pot, p.pos);
     p.wage = calcPlayerWage(p.ovr, p.age);
     p.stamina = 96;
