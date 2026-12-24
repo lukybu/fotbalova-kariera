@@ -409,13 +409,13 @@ function renderHomeTab() {
 
     ${(w.matchReports && w.matchReports.length > 0) ? `
       <div class="card">
-        <div class="section-title"><span>📊 Poslední zápasy (klepni pro Livesport rating)</span></div>
+        <div class="section-title"><span>📊 Poslední zápasy</span></div>
         <div class="col">
-          ${w.matchReports.slice(0, 4).map((rep, idx) => {
+          ${w.matchReports.slice(0, 4).map((rep) => {
             const h = getClub(rep.homeId);
             const a = getClub(rep.awayId);
             return `
-              <div class="player-row" data-open-report="${idx}">
+              <div class="player-row" style="cursor:default;">
                 <div class="row" style="flex:1;min-width:0;">
                   ${renderCrest(h, 22)}
                   <span class="fw-bold text-xs">${escapeHtml(h?.short || '')}</span>
@@ -423,7 +423,7 @@ function renderHomeTab() {
                   <span class="fw-bold text-xs">${escapeHtml(a?.short || '')}</span>
                   ${renderCrest(a, 22)}
                 </div>
-                <span class="text-xs" style="color:var(--blue);font-weight:700;">Rating ›</span>
+                <span class="text-xs muted">${escapeHtml(rep.compLabel || '')}</span>
               </div>
             `;
           }).join('')}
@@ -1440,7 +1440,7 @@ function renderLiveMatchOverlay() {
           </div>
         ` : `
           <div class="grid-2">
-            <button class="btn btn-secondary" id="live-open-rating">📊 Livesport rating</button>
+            <button class="btn btn-secondary" id="live-open-rating">📊 Rating a statistiky</button>
             <button class="btn btn-primary" id="live-finish-btn">✅ Pokračovat</button>
           </div>
         `}
@@ -2272,7 +2272,7 @@ function openLivesportModal(report) {
 
     openModal(`
       <div class="row-between">
-        <div class="fw-bold">📊 Livesport Rating & Sestavy</div>
+        <div class="fw-bold">📊 Rating a statistiky</div>
         <button class="btn btn-secondary btn-sm" id="ls-close">✕</button>
       </div>
 
@@ -2944,12 +2944,6 @@ function bindAppEvents() {
   document.getElementById('btn-quick-sim')?.addEventListener('click', runQuickSim);
   document.getElementById('btn-sim-multi')?.addEventListener('click', () => runSimMultiple(4));
   document.getElementById('btn-open-calendar')?.addEventListener('click', openCalendarModal);
-  document.querySelectorAll('[data-open-report]').forEach(el => {
-    el.addEventListener('click', () => {
-      const rep = state.world.matchReports?.[Number(el.dataset.openReport)];
-      if (rep) openLivesportModal(rep);
-    });
-  });
   document.getElementById('btn-goto-offers')?.addEventListener('click', () => {
     state.tab = 'transfers';
     state.transferSub = 'offers';

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotbalova-kariera-v16';
+const CACHE_NAME = 'fotbalova-kariera-v17';
 const ASSETS = [
   './',
   './index.html',
