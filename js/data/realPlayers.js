@@ -1077,7 +1077,8 @@ export const REAL_SQUADS = {
     ['Jan Matoušek', 'RW', 28, 71, 73, '🇨🇿', 60],
     ['Vladimír Zeman', 'RW', 26, 67, 72, '🇨🇿', 56],
     ['Ladislav Krobot', 'ST', 25, 69, 74, '🇨🇿', 58],
-    ['Mohammed Yasser', 'ST', 25, 68, 73, '🇪🇬', 58]
+    ['Ladislav Almási', 'ST', 27, 71, 73, '🇸🇰', 62],
+    ['Mohamed Yasser', 'ST', 25, 68, 73, '🇪🇬', 58]
   ],
   cz_duk: [
     ['Hugo Jan Bačkovský', 'GK', 25, 71, 76, '🇨🇿', 55]

@@ -5,7 +5,7 @@ import {
   getClubRatings,
   EURO_SCHEDULE_MAP,
   DOMESTIC_CUP_MAP
-} from '../engine/world.js?v=23';
+} from '../engine/world.js?v=24';
 import {
   MENTALITIES,
   simulateMatchInstant,
