@@ -5,14 +5,14 @@ import {
   getClubRatings,
   EURO_SCHEDULE_MAP,
   DOMESTIC_CUP_MAP
-} from '../engine/world.js?v=20';
+} from '../engine/world.js?v=21';
 import {
   MENTALITIES,
   simulateMatchInstant,
   createLiveMatch,
   stepLiveMatchMinute,
   performLiveSub
-} from '../engine/match.js';
+} from '../engine/match.js?v=21';
 import {
   SEASON_MONTHS,
   getMonthIndexForRound,
@@ -27,7 +27,7 @@ import {
   evaluateManagerAfterMatch,
   acceptNewManagerJob,
   processEndOfSeason
-} from '../engine/season.js?v=16';
+} from '../engine/season.js?v=21';
 import {
   ROLE_LABELS,
   DEV_PLANS,
@@ -1198,6 +1198,47 @@ function renderEuroView() {
 
   const renderKnockoutRound = (title, matches) => {
     if (!matches || matches.length === 0) return '';
+    const hasTwoLegs = matches.some(m => m.leg === 2);
+    if (hasTwoLegs) {
+      const ties = new Map();
+      for (const m of matches) {
+        const key = m.tieIdx ?? m.id;
+        if (!ties.has(key)) ties.set(key, {});
+        ties.get(key)[m.leg === 2 ? 'leg2' : 'leg1'] = m;
+      }
+      return `
+        <div class="card">
+          <div class="section-title"><span>${title}</span><span class="text-xs muted">Dvojzápas</span></div>
+          <div class="col">
+            ${[...ties.values()].map(({ leg1, leg2 }) => {
+              const first = leg1 || leg2;
+              const cA = getClub(first.homeId); // Home in leg 1, Away in leg 2
+              const cB = getClub(first.awayId); // Away in leg 1, Home in leg 2
+              const g1Done = leg1 && leg1.played;
+              const g2Done = leg2 && leg2.played;
+              const aggA = (g1Done ? leg1.homeGoals : 0) + (g2Done ? leg2.awayGoals : 0);
+              const aggB = (g1Done ? leg1.awayGoals : 0) + (g2Done ? leg2.homeGoals : 0);
+              const penStr = (g2Done && leg2.pens) ? ` (${leg2.pens.away}:${leg2.pens.home} p)` : '';
+              const aggScore = (g1Done || g2Done) ? `${aggA}:${aggB}${penStr}` : 'vs';
+              const l1Text = g1Done ? `${leg1.homeGoals}:${leg1.awayGoals}` : '–';
+              const l2Text = g2Done ? `${leg2.homeGoals}:${leg2.awayGoals}` : '–';
+              return `
+                <div style="background:var(--bg-elev);padding:8px 10px;border-radius:8px;font-size:12px;">
+                  <div class="row-between">
+                    <div class="row" style="flex:1;">${renderCrest(cA, 20)}<span>${escapeHtml(cA.short)}</span></div>
+                    <strong style="padding:0 10px;color:var(--accent-bright);">${aggScore}</strong>
+                    <div class="row" style="flex:1;justify-content:flex-end;"><span>${escapeHtml(cB.short)}</span>${renderCrest(cB, 20)}</div>
+                  </div>
+                  <div class="text-xs muted" style="text-align:center;margin-top:4px;">
+                    1. zápas (${escapeHtml(cA.short)}): ${l1Text} · Odveta (${escapeHtml(cB.short)}): ${l2Text}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="card">
         <div class="section-title"><span>${title}</span></div>
@@ -2415,7 +2456,8 @@ function openCalendarModal() {
         }
       } else {
         const list = cup.knockout?.[euroSpec.stage] || [];
-        const m = list.find(x => x.homeId === uc.id || x.awayId === uc.id);
+        const legNum = euroSpec.leg || 1;
+        const m = list.find(x => (!x.leg || x.leg === legNum) && (x.homeId === uc.id || x.awayId === uc.id));
         if (m) {
           return { cupKey, cupName: cup.name, stageLabel: euroSpec.label, match: m };
         }
@@ -2429,13 +2471,17 @@ function openCalendarModal() {
             for (let i = targetPos - 1; i >= 0; i--) {
               const prevList = cup.knockout?.[koStages[i]] || [];
               if (prevList.length > 0) {
-                const pm = prevList.find(x => x.homeId === uc.id || x.awayId === uc.id);
+                const has2 = prevList.some(x => x.leg === 2);
+                const pm = prevList.find(x => (!has2 || x.leg === 2) && (x.homeId === uc.id || x.awayId === uc.id));
                 if (!pm) { alive = false; break; }
                 if (pm.played) {
+                  const leg1 = has2 ? prevList.find(x => x.tieIdx === pm.tieIdx && x.leg === 1) : null;
+                  const aggH = pm.homeGoals + (leg1?.played ? leg1.awayGoals : 0);
+                  const aggA = pm.awayGoals + (leg1?.played ? leg1.homeGoals : 0);
                   const isH = pm.homeId === uc.id;
                   const won = isH
-                    ? (pm.homeGoals > pm.awayGoals || (pm.pens && pm.pens.home > pm.pens.away))
-                    : (pm.awayGoals > pm.homeGoals || (pm.pens && pm.pens.away > pm.pens.home));
+                    ? (aggH > aggA || (pm.pens && pm.pens.home > pm.pens.away))
+                    : (aggA > aggH || (pm.pens && pm.pens.away > pm.pens.home));
                   alive = won;
                 }
                 break;
@@ -2815,11 +2861,15 @@ function runQuickSim() {
   const nextMatch = getNextUserMatch(state.world);
   if (!nextMatch) return;
   const res = simulateMatchInstant(state.world, nextMatch.homeClub, nextMatch.awayClub, {
-    mustHaveWinner: nextMatch.mustHaveWinner
+    mustHaveWinner: nextMatch.mustHaveWinner,
+    aggOffset: nextMatch.aggOffset || null
   });
   commitMatchResult(nextMatch, res.homeGoals, res.awayGoals, res.pens, res);
   const penStr = res.pens ? ` (${res.pens.home}:${res.pens.away} pen.)` : '';
-  showToast(`⚽ ${nextMatch.homeClub.short} ${res.homeGoals}:${res.awayGoals} ${nextMatch.awayClub.short}${penStr}`);
+  const aggStr = nextMatch.aggOffset
+    ? ` · celkem ${res.homeGoals + nextMatch.aggOffset.home}:${res.awayGoals + nextMatch.aggOffset.away}`
+    : '';
+  showToast(`⚽ ${nextMatch.homeClub.short} ${res.homeGoals}:${res.awayGoals} ${nextMatch.awayClub.short}${aggStr}${penStr}`);
   render();
 }
 
@@ -2829,7 +2879,8 @@ function runSimMultiple(count = 4) {
     const nextMatch = getNextUserMatch(state.world);
     if (!nextMatch) break;
     const res = simulateMatchInstant(state.world, nextMatch.homeClub, nextMatch.awayClub, {
-      mustHaveWinner: nextMatch.mustHaveWinner
+      mustHaveWinner: nextMatch.mustHaveWinner,
+      aggOffset: nextMatch.aggOffset || null
     });
     commitMatchResult(nextMatch, res.homeGoals, res.awayGoals, res.pens, res);
     played++;
@@ -2842,7 +2893,7 @@ function startLiveMatch() {
   const nextMatch = getNextUserMatch(state.world);
   if (!nextMatch) return;
   state.liveMatchRef = nextMatch;
-  state.live = createLiveMatch(state.world, nextMatch.homeClub, nextMatch.awayClub, nextMatch.compLabel, nextMatch.mustHaveWinner);
+  state.live = createLiveMatch(state.world, nextMatch.homeClub, nextMatch.awayClub, nextMatch.compLabel, nextMatch.mustHaveWinner, nextMatch.aggOffset || null);
   state.livePaused = false;
   state.liveSpeed = 2;
   render();

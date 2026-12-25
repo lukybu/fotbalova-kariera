@@ -121,9 +121,11 @@ export function simulateMatchInstant(world, homeClub, awayClub, options = {}) {
   let homeGoals = poisson(hLambda);
   let awayGoals = poisson(aLambda);
 
-  // Knockout tie-breaker (penalties)
+  // Knockout tie-breaker (penalties — supports single match or 2nd-leg aggregate via options.aggOffset)
   let pens = null;
-  if (options.mustHaveWinner && homeGoals === awayGoals) {
+  const aggHome = homeGoals + (options.aggOffset?.home || 0);
+  const aggAway = awayGoals + (options.aggOffset?.away || 0);
+  if (options.mustHaveWinner && aggHome === aggAway) {
     const hWin = Math.random() < (0.5 + (hStr.ovr - aStr.ovr) * 0.01);
     pens = hWin ? { home: 5, away: 4 } : { home: 4, away: 5 };
   }
@@ -223,7 +225,7 @@ export function simulateMatchInstant(world, homeClub, awayClub, options = {}) {
 }
 
 // Interactive Minute-by-Minute Live Match State
-export function createLiveMatch(world, homeClub, awayClub, compLabel, mustHaveWinner = false) {
+export function createLiveMatch(world, homeClub, awayClub, compLabel, mustHaveWinner = false, aggOffset = null) {
   const homeSq = getEffectiveSquad(homeClub, world.players);
   const awaySq = getEffectiveSquad(awayClub, world.players);
   const userSide = homeClub.id === world.userClubId ? 'home' : 'away';
@@ -234,6 +236,7 @@ export function createLiveMatch(world, homeClub, awayClub, compLabel, mustHaveWi
     awayClub,
     compLabel,
     mustHaveWinner,
+    aggOffset,
     userSide,
     minute: 0,
     finished: false,
@@ -431,21 +434,24 @@ export function stepLiveMatchMinute(live) {
   // Full time
   if (live.minute >= 90) {
     live.finished = true;
-    if (live.mustHaveWinner && live.homeGoals === live.awayGoals) {
+    const aggHome = live.homeGoals + (live.aggOffset?.home || 0);
+    const aggAway = live.awayGoals + (live.aggOffset?.away || 0);
+    const aggText = live.aggOffset ? ` (celkem ${aggHome}:${aggAway})` : '';
+    if (live.mustHaveWinner && aggHome === aggAway) {
       const hWin = Math.random() < 0.5;
       live.pens = hWin ? { home: 5, away: 4 } : { home: 4, away: 5 };
       live.events.unshift({
         minute: 90,
         type: 'whistle',
         side: 'neutral',
-        text: `🏁 Konec po penaltách! (${live.pens.home}:${live.pens.away} pen.)`
+        text: `🏁 Konec po penaltách${aggText}! (${live.pens.home}:${live.pens.away} pen.)`
       });
     } else {
       live.events.unshift({
         minute: 90,
         type: 'whistle',
         side: 'neutral',
-        text: `🏁 Konec zápasu! Konečný výsledek ${live.homeClub.short} ${live.homeGoals}:${live.awayGoals} ${live.awayClub.short}.`
+        text: `🏁 Konec zápasu! Konečný výsledek ${live.homeClub.short} ${live.homeGoals}:${live.awayGoals} ${live.awayClub.short}${aggText}.`
       });
     }
 

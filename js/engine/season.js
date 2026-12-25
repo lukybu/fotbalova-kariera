@@ -530,14 +530,25 @@ function findUserEuroMatch(world, euroSpec) {
       }
     } else {
       const list = cup.knockout[euroSpec.stage] || [];
-      const m = list.find(x => !x.played && (x.homeId === world.userClubId || x.awayId === world.userClubId));
+      const legNum = euroSpec.leg || 1;
+      const m = list.find(x => !x.played && (x.leg || 1) === legNum && (x.homeId === world.userClubId || x.awayId === world.userClubId));
       if (m) {
+        let aggOffset = null;
+        let labelExtra = '';
+        if (euroSpec.stage !== 'final' && legNum === 2) {
+          const leg1 = list.find(x => x.tieIdx === m.tieIdx && x.leg === 1);
+          if (leg1 && leg1.played) {
+            aggOffset = { home: leg1.awayGoals || 0, away: leg1.homeGoals || 0 };
+            labelExtra = ` (1. záp. ${leg1.awayGoals}:${leg1.homeGoals})`;
+          }
+        }
         return {
           kind: 'euro',
           cupKey,
           euroSpec,
-          compLabel: `${cup.name} – ${euroSpec.label}`,
-          mustHaveWinner: true,
+          compLabel: `${cup.name} – ${euroSpec.label}${labelExtra}`,
+          mustHaveWinner: euroSpec.stage === 'final' || legNum === 2,
+          aggOffset,
           match: m,
           homeClub: world.clubs.find(c => c.id === m.homeId),
           awayClub: world.clubs.find(c => c.id === m.awayId)
@@ -552,6 +563,16 @@ function findUserEuroMatch(world, euroSpec) {
 export function completeEuroStage(world, euroSpec) {
   const clubMap = new Map(world.clubs.map(c => [c.id, c]));
 
+  const makeTwoLegTies = (pairs) => {
+    const out = [];
+    pairs.forEach(([seedA, seedB], tieIdx) => {
+      // 1st leg at seedB (runner-up), 2nd leg at seedA (group winner)
+      out.push({ id: nextId('em'), tieIdx, leg: 1, homeId: seedB, awayId: seedA, played: false, homeGoals: null, awayGoals: null });
+      out.push({ id: nextId('em'), tieIdx, leg: 2, homeId: seedA, awayId: seedB, played: false, homeGoals: null, awayGoals: null, pens: null });
+    });
+    return out;
+  };
+
   for (const cupKey of ['UCL', 'UEL', 'UECL']) {
     const cup = world.euroCups[cupKey];
     if (euroSpec.stage === 'group') {
@@ -565,7 +586,7 @@ export function completeEuroStage(world, euroSpec) {
           m.played = true;
         }
       }
-      // After group matchday 6, build Quarter-Finals!
+      // After group matchday 6, build two-legged Quarter-Finals!
       if (euroSpec.idx === 5) {
         const winners = [];
         const runners = [];
@@ -574,36 +595,56 @@ export function completeEuroStage(world, euroSpec) {
           winners.push(st[0].clubId);
           runners.push(st[1].clubId);
         }
-        cup.knockout.qf = [
-          { id: nextId('em'), homeId: winners[0], awayId: runners[1], played: false, homeGoals: null, awayGoals: null },
-          { id: nextId('em'), homeId: winners[1], awayId: runners[0], played: false, homeGoals: null, awayGoals: null },
-          { id: nextId('em'), homeId: winners[2], awayId: runners[3], played: false, homeGoals: null, awayGoals: null },
-          { id: nextId('em'), homeId: winners[3], awayId: runners[2], played: false, homeGoals: null, awayGoals: null }
-        ];
+        cup.knockout.qf = makeTwoLegTies([
+          [winners[0], runners[1]],
+          [winners[1], runners[0]],
+          [winners[2], runners[3]],
+          [winners[3], runners[2]]
+        ]);
       }
     } else {
       const list = cup.knockout[euroSpec.stage] || [];
+      const legNum = euroSpec.leg || 1;
+      const isFinal = euroSpec.stage === 'final';
+      const hasTwoLegs = list.some(m => m.leg === 2);
+      const legMatches = hasTwoLegs ? list.filter(m => (m.leg || 1) === legNum) : list;
       const winners = [];
-      for (const m of list) {
+
+      for (const m of legMatches) {
+        let aggOffset = null;
+        if (!isFinal && hasTwoLegs && legNum === 2) {
+          const leg1 = list.find(x => x.tieIdx === m.tieIdx && x.leg === 1);
+          if (leg1 && leg1.played) {
+            aggOffset = { home: leg1.awayGoals || 0, away: leg1.homeGoals || 0 };
+          }
+        }
+        const deciding = isFinal || !hasTwoLegs || legNum === 2;
         if (!m.played) {
-          const res = simulateMatchInstant(world, clubMap.get(m.homeId), clubMap.get(m.awayId), { mustHaveWinner: true });
+          const res = simulateMatchInstant(world, clubMap.get(m.homeId), clubMap.get(m.awayId), {
+            mustHaveWinner: deciding,
+            aggOffset
+          });
           m.homeGoals = res.homeGoals;
           m.awayGoals = res.awayGoals;
           m.pens = res.pens;
           m.played = true;
         }
-        const homeWon = m.homeGoals > m.awayGoals || (m.pens && m.pens.home > m.pens.away);
-        winners.push(homeWon ? m.homeId : m.awayId);
+        if (deciding) {
+          const aggHome = m.homeGoals + (aggOffset?.home || 0);
+          const aggAway = m.awayGoals + (aggOffset?.away || 0);
+          const homeWon = aggHome > aggAway || (m.pens && m.pens.home > m.pens.away);
+          winners.push(homeWon ? m.homeId : m.awayId);
+        }
       }
 
-      if (euroSpec.stage === 'qf' && winners.length === 4) {
-        cup.knockout.sf = [
-          { id: nextId('em'), homeId: winners[0], awayId: winners[2], played: false, homeGoals: null, awayGoals: null },
-          { id: nextId('em'), homeId: winners[1], awayId: winners[3], played: false, homeGoals: null, awayGoals: null }
-        ];
-      } else if (euroSpec.stage === 'sf' && winners.length === 2) {
+      if (euroSpec.stage === 'qf' && (!hasTwoLegs || legNum === 2) && winners.length === 4) {
+        cup.knockout.sf = makeTwoLegTies([
+          [winners[0], winners[2]],
+          [winners[1], winners[3]]
+        ]);
+      } else if (euroSpec.stage === 'sf' && (!hasTwoLegs || legNum === 2) && winners.length === 2) {
         cup.knockout.final = [
-          { id: nextId('em'), homeId: winners[0], awayId: winners[1], played: false, homeGoals: null, awayGoals: null }
+          { id: nextId('em'), tieIdx: 0, leg: 1, homeId: winners[0], awayId: winners[1], played: false, homeGoals: null, awayGoals: null, pens: null }
         ];
       } else if (euroSpec.stage === 'final' && winners.length === 1) {
         cup.championId = winners[0];

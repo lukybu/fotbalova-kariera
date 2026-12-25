@@ -578,9 +578,11 @@ export const EURO_SCHEDULE_MAP = {
   12: { stage: 'group', idx: 3, label: 'Skupiny – 4. kolo' },
   15: { stage: 'group', idx: 4, label: 'Skupiny – 5. kolo' },
   18: { stage: 'group', idx: 5, label: 'Skupiny – 6. kolo' },
-  22: { stage: 'qf', idx: 0, label: 'Čtvrtfinále' },
-  26: { stage: 'sf', idx: 0, label: 'Semifinále' },
-  29: { stage: 'final', idx: 0, label: 'Finále' }
+  20: { stage: 'qf', leg: 1, idx: 0, label: 'Čtvrtfinále – 1. zápas' },
+  22: { stage: 'qf', leg: 2, idx: 1, label: 'Čtvrtfinále – odveta' },
+  25: { stage: 'sf', leg: 1, idx: 0, label: 'Semifinále – 1. zápas' },
+  27: { stage: 'sf', leg: 2, idx: 1, label: 'Semifinále – odveta' },
+  29: { stage: 'final', leg: 1, idx: 0, label: 'Finále' }
 };
 
 export function createCareerWorld({
