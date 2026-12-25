@@ -7,7 +7,7 @@ import {
   FORMATIONS,
   POS_GROUPS
 } from '../data/leagues.js';
-import { REAL_SQUADS, REST_OF_WORLD_PLAYERS } from '../data/realPlayers.js?v=19';
+import { REAL_SQUADS, REST_OF_WORLD_PLAYERS } from '../data/realPlayers.js?v=20';
 import { randomName } from '../data/names.js';
 
 let _uid = 1;
@@ -161,7 +161,7 @@ export function calcPlayerWage(ovr, age) {
   return Math.round(val / 1000) * 1000;
 }
 
-export function createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId, scouted = false, ego = null, role = null, externalClub = null }) {
+export function createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId, scouted = false, ego = null, role = null, externalClub = null, isGenerated = false }) {
   const safeOvr = Math.max(48, Math.min(96, Math.round(ovr)));
   const safePot = Math.max(safeOvr, Math.min(97, Math.round(pot)));
   const computedEgo = ego != null
@@ -194,6 +194,7 @@ export function createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId, scou
     loanOptionFee: null,
     loanedOutTo: null,
     scouted,
+    isGenerated,
     transferListed: false,
     stats: { apps: 0, goals: 0, assists: 0, ratingSum: 0 }
   };
@@ -241,7 +242,7 @@ export function generateSquadForClub(club, countryCode) {
         : 0;
     const pot = Math.min(94, ovr + potBoost);
     const { name, nat, flag } = randomName(countryCode);
-    players.push(createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId: club.id }));
+    players.push(createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId: club.id, isGenerated: true }));
   });
 
   return players;
@@ -711,15 +712,7 @@ export function createCareerWorld({
     }));
   }
 
-  // Generate ~45 Free Agents (young gems, mid-tier bargains, experienced vets)
-  for (let i = 0; i < 45; i++) {
-    const pos = SQUAD_POSITIONS[i % SQUAD_POSITIONS.length];
-    const age = i < 15 ? 18 + Math.floor(Math.random() * 4) : 22 + Math.floor(Math.random() * 12);
-    const ovr = 58 + Math.floor(Math.random() * 21);
-    const pot = Math.min(90, ovr + (age <= 21 ? 8 + Math.floor(Math.random() * 10) : Math.floor(Math.random() * 3)));
-    const { name, nat, flag } = randomName('INT');
-    players.push(createPlayer({ name, pos, age, ovr, pot, nat, flag, clubId: null, scouted: i < 20 }));
-  }
+  // Do not generate fictional Free Agents (transfer market shows real players only)
 
   // Generate league schedules
   for (const leagueId of Object.keys(leagues)) {

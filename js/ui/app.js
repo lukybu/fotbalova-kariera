@@ -5,7 +5,7 @@ import {
   getClubRatings,
   EURO_SCHEDULE_MAP,
   DOMESTIC_CUP_MAP
-} from '../engine/world.js';
+} from '../engine/world.js?v=20';
 import {
   MENTALITIES,
   simulateMatchInstant,
@@ -50,7 +50,7 @@ import {
   completeContractRenewal,
   evaluateOutgoingCounter,
   respondIncomingOffer
-} from '../engine/transfers.js?v=16';
+} from '../engine/transfers.js?v=20';
 import { listSaves, saveWorld, loadWorld, deleteSave } from '../engine/storage.js';
 import {
   escapeHtml,

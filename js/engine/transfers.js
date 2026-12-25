@@ -78,7 +78,7 @@ export function searchTransferMarket(world, filters = {}) {
   const sortBy = filters.sortBy || 'ovr_desc';
 
   let list = world.players.filter(p => {
-    if (p.clubId === world.userClubId || p.clubId === 'YOUTH') return false;
+    if (p.clubId === world.userClubId || p.clubId === 'YOUTH' || p.isGenerated) return false;
     if (q) {
       // When searching by player name, search across ALL players regardless of preset/age/OVR filters!
       return normalize(p.name).includes(q);
@@ -166,7 +166,7 @@ export function tickScoutsAndOffers(world) {
       scout.roundsLeft--;
       if (scout.roundsLeft === 0) {
         const candidates = world.players.filter(p => {
-          if (p.clubId === world.userClubId || p.clubId === 'YOUTH') return false;
+          if (p.clubId === world.userClubId || p.clubId === 'YOUTH' || p.isGenerated) return false;
           const club = p.clubId ? clubMap.get(p.clubId) : null;
           if (scout.region !== 'ALL') {
             if (scout.focus === 'free_agents') {
