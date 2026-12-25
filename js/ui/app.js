@@ -5,7 +5,7 @@ import {
   getClubRatings,
   EURO_SCHEDULE_MAP,
   DOMESTIC_CUP_MAP
-} from '../engine/world.js?v=22';
+} from '../engine/world.js?v=23';
 import {
   MENTALITIES,
   simulateMatchInstant,
@@ -64,6 +64,7 @@ import {
 } from './components.js';
 
 // Global UI state
+const IS_LOCAL_TEST = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 const state = {
   world: null,
   tab: 'home', // 'home' | 'squad' | 'transfers' | 'competitions' | 'club'
@@ -785,7 +786,7 @@ function renderTransferSearch() {
     <div class="card">
       <div class="section-title">
         <span>Nalezené posily (${results.length}${results.length === 60 ? '+' : ''})</span>
-        <a href="https://www.transfermarkt.co.uk" target="_blank" rel="noopener noreferrer" class="text-xs" style="color:var(--blue);text-decoration:none;">🌐 Zdroj: Transfermarkt.co.uk ↗</a>
+        ${IS_LOCAL_TEST ? `<a href="https://www.transfermarkt.co.uk" target="_blank" rel="noopener noreferrer" class="text-xs" style="color:var(--blue);text-decoration:none;">🌐 Zdroj: Transfermarkt.co.uk ↗</a>` : ''}
       </div>
       <div class="col">
         ${results.length === 0 ? '<div class="muted text-sm" style="text-align:center;padding:16px;">Žádný hráč neodpovídá filtrům. Zkus upravit OVR nebo ligu.</div>' : ''}
@@ -1555,7 +1556,7 @@ function openNegotiationModal(playerId) {
             </div>
             <div class="row mt-8" style="gap:6px;margin-top:4px;">
               <span class="ego-tag" style="color:${egoInfo.color};">${egoInfo.text} (Ego ${ego})</span>
-              <a class="ego-tag" href="https://www.transfermarkt.co.uk/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(player.name)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none;">🌐 Transfermarkt ↗</a>
+              ${IS_LOCAL_TEST ? `<a class="ego-tag" href="https://www.transfermarkt.co.uk/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(player.name)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:none;">🌐 Transfermarkt ↗</a>` : ''}
             </div>
           </div>
         </div>
@@ -2050,9 +2051,11 @@ function openPlayerDetailModal(playerId) {
     </div>
 
     <div class="col mt-12">
-      <a class="btn btn-secondary btn-block" href="https://www.transfermarkt.co.uk/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(p.name)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center;">
-        🌐 Ověřit na Transfermarkt.co.uk
-      </a>
+      ${IS_LOCAL_TEST ? `
+        <a class="btn btn-secondary btn-block" href="https://www.transfermarkt.co.uk/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(p.name)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center;">
+          🌐 Ověřit na Transfermarkt.co.uk
+        </a>
+      ` : ''}
       ${isLoan ? `
         ${p.loanOptionFee ? `
           <button class="btn btn-gold btn-block" id="pd-buy-option" ${userClub.budget < p.loanOptionFee ? 'disabled' : ''}>
