@@ -517,7 +517,8 @@ export const REAL_SQUADS = {
     ['Serhou Guirassy', 'ST', 30, 86, 86, '🇬🇳', 79],
     ['Fábio Silva', 'ST', 24, 81, 85, '🇵🇹', 74],
     ['Maximilian Beier', 'ST', 24, 82, 86, '🇩🇪', 70],
-    ['Samuele Inácio', 'LW', 18, 77, 88, '🇮🇹', 65]
+    ['Samuele Inácio', 'LW', 18, 77, 88, '🇮🇹', 65],
+    ['Ethan Nwaneri', 'CAM', 19, 79, 91, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 68]
   ],
   de_fre: [
     ['Mio Backhaus', 'GK', 22, 79, 86, '🇩🇪', 67],
@@ -853,12 +854,12 @@ export const REAL_SQUADS = {
     ['Martín Zubimendi', 'CDM', 27, 85, 86, '🇪🇸', 70],
     ['Eberechi Eze', 'CAM', 28, 84, 84, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 76],
     ['Mikel Merino', 'CM', 30, 82, 82, '🇪🇸', 68],
-    ['Ethan Nwaneri', 'CAM', 19, 81, 89, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 70],
     ['Myles Lewis-Skelly', 'CM', 20, 81, 88, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 68],
     ['Bukayo Saka', 'RW', 25, 89, 91, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 76],
     ['Viktor Gyökeres', 'ST', 28, 86, 87, '🇸🇪', 82],
     ['Kai Havertz', 'ST', 27, 84, 85, '🇩🇪', 74],
-    ['Noni Madueke', 'RW', 24, 82, 85, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 78]
+    ['Noni Madueke', 'RW', 24, 82, 85, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 78],
+    ['Christos Tzolis', 'LW', 24, 79, 85, '🇬🇷', 72]
   ],
   en_avl: [
     ['Zion Suzuki', 'GK', 24, 81, 86, '🇯🇵', 70],
@@ -1040,7 +1041,8 @@ export const REAL_SQUADS = {
     ['Dwight McNeil', 'LW', 27, 77, 78, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 68],
     ['Eddie Nketiah', 'ST', 27, 77, 78, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 76],
     ['Anan Khalaili', 'RW', 22, 75, 82, '🇮🇱', 70],
-    ['Zavier Gozo', 'RW', 19, 73, 82, '🇺🇸', 66]
+    ['Zavier Gozo', 'RW', 19, 73, 82, '🇺🇸', 66],
+    ['Quinten Timber', 'CM', 25, 81, 86, '🇳🇱', 72]
   ],
   en_eve: [
     ['Jordan Pickford', 'GK', 32, 80, 80, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 80],
@@ -1138,7 +1140,6 @@ export const REAL_SQUADS = {
     ['Dominik Szoboszlai', 'CAM', 26, 86, 88, '🇭🇺', 79],
     ['Ryan Gravenberch', 'CDM', 24, 85, 88, '🇳🇱', 72],
     ['Wataru Endō', 'CDM', 33, 80, 80, '🇯🇵', 62],
-    ['Stefan Bajčetić', 'CDM', 22, 80, 85, '🇪🇸', 66],
     ['Trey Nyoni', 'CM', 19, 79, 87, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 65],
     ['Alexander Isak', 'ST', 27, 88, 89, '🇸🇪', 81],
     ['Bradley Barcola', 'LW', 24, 86, 90, '🇫🇷', 78],
@@ -1281,7 +1282,11 @@ export const REAL_SQUADS = {
     ['Omar Marmoush', 'ST', 27, 85, 86, '🇪🇬', 81],
     ['Dominic Solanke', 'ST', 29, 82, 82, '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 74],
     ['Richarlison', 'ST', 29, 79, 79, '🇧🇷', 80],
-    ['Wilson Odobert', 'LW', 22, 79, 85, '🇫🇷', 71]
+    ['Wilson Odobert', 'LW', 22, 79, 85, '🇫🇷', 71],
+    ['Andy Robertson', 'LB', 32, 83, 83, '🏴󠁧󠁢󠁳󠁣󠁴󠁿', 76],
+    ['Sandro Tonali', 'CM', 26, 85, 88, '🇮🇹', 76],
+    ['Mohammed Kudus', 'CAM', 26, 84, 88, '🇬🇭', 80],
+    ['Savinho', 'RW', 22, 83, 90, '🇧🇷', 74]
   ],
   en_whu: [
     ['Tomáš Souček', 'CDM', 29, 81, 81, '🇨🇿', 68],
@@ -2019,7 +2024,6 @@ export const REAL_SQUADS = {
     ['João Neves', 'CDM', 22, 86, 91, '🇵🇹', 74],
     ['Warren Zaïre-Emery', 'CM', 20, 85, 92, '🇫🇷', 72],
     ['Fabián Ruiz', 'CM', 30, 84, 84, '🇪🇸', 74],
-    ['Kang-in Lee', 'CAM', 25, 82, 85, '🇰🇷', 72],
     ['Senny Mayulu', 'CM', 20, 81, 87, '🇫🇷', 64],
     ['Dro Fernández', 'CAM', 18, 80, 88, '🇪🇸', 62],
     ['Ousmane Dembélé', 'RW', 29, 89, 89, '🇫🇷', 88],

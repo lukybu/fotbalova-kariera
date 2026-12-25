@@ -7,7 +7,7 @@ import {
   FORMATIONS,
   POS_GROUPS
 } from '../data/leagues.js';
-import { REAL_SQUADS, REST_OF_WORLD_PLAYERS } from '../data/realPlayers.js?v=20';
+import { REAL_SQUADS, REST_OF_WORLD_PLAYERS } from '../data/realPlayers.js?v=22';
 import { randomName } from '../data/names.js';
 
 let _uid = 1;
